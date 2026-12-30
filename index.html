@@ -37,14 +37,14 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
-    /* Chế độ tông màu Đen (Dark Mode) */
+    /* Chế độ tông màu Đen (Dark Mode) - Tương phản cao, rõ chữ */
     body.tone-dark {
-      background: linear-gradient(180deg, #0b1120 0%, #111827 55%, #0b1120 100%) !important;
-      color: #f1f5f9 !important;
+      background: linear-gradient(180deg, #090d16 0%, #0f172a 55%, #090d16 100%) !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark header {
-      background: rgba(15, 23, 42, 0.94) !important;
+      background: rgba(15, 23, 42, 0.96) !important;
       border-color: #334155 !important;
     }
 
@@ -57,15 +57,15 @@
     }
 
     body.tone-dark .card-panel {
-      background: rgba(30, 41, 59, 0.94) !important;
+      background: rgba(15, 23, 42, 0.96) !important;
       border-color: #334155 !important;
-      color: #f1f5f9 !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
     }
 
     body.tone-dark .text-slate-900,
     body.tone-dark .text-slate-800 {
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark .text-slate-700,
@@ -73,18 +73,28 @@
       color: #cbd5e1 !important;
     }
 
+    body.tone-dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
     body.tone-dark .bg-white {
       background-color: #1e293b !important;
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark .bg-slate-50 {
       background-color: #0f172a !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+    }
+
+    body.tone-dark .bg-slate-200 {
       background-color: #334155 !important;
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark .border-slate-200,
@@ -95,15 +105,167 @@
     body.tone-dark input,
     body.tone-dark textarea,
     body.tone-dark select {
-      background-color: #0f172a !important;
+      background-color: #090d16 !important;
       color: #f8fafc !important;
       border-color: #475569 !important;
     }
 
+    /* Các badge / nút nhỏ trong Tông Đen: nền đậm, chữ sáng rõ */
+    body.tone-dark .bg-emerald-100 {
+      background-color: #065f46 !important;
+      color: #ecfdf5 !important;
+      border-color: #10b981 !important;
+    }
+
+    body.tone-dark .bg-amber-100 {
+      background-color: #92400e !important;
+      color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+    }
+
+    body.tone-dark .bg-red-100 {
+      background-color: #991b1b !important;
+      color: #fef2f2 !important;
+      border-color: #f87171 !important;
+    }
+
+    body.tone-dark .bg-rose-100 {
+      background-color: #9f1239 !important;
+      color: #fff1f2 !important;
+      border-color: #fb7185 !important;
+    }
+
+    body.tone-dark .bg-indigo-100 {
+      background-color: #3730a3 !important;
+      color: #eef2ff !important;
+      border-color: #818cf8 !important;
+    }
+
+    body.tone-dark .bg-red-50,
+    body.tone-dark .bg-amber-50,
+    body.tone-dark .bg-emerald-50,
+    body.tone-dark .bg-indigo-50,
+    body.tone-dark [class*="bg-emerald-50/"],
+    body.tone-dark [class*="bg-amber-50/"],
+    body.tone-dark [class*="bg-red-50/"] {
+      background-color: #111827 !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+
+    body.tone-dark .text-red-900,
+    body.tone-dark .text-red-800,
+    body.tone-dark .text-red-700,
+    body.tone-dark .text-red-600 {
+      color: #fca5a5 !important;
+    }
+
+    body.tone-dark .text-amber-950,
+    body.tone-dark .text-amber-900,
+    body.tone-dark .text-amber-800 {
+      color: #fde68a !important;
+    }
+
+    body.tone-dark .text-emerald-950,
+    body.tone-dark .text-emerald-900,
+    body.tone-dark .text-emerald-800,
+    body.tone-dark .text-emerald-700,
+    body.tone-dark .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+
+    body.tone-dark .text-indigo-950,
+    body.tone-dark .text-indigo-900,
+    body.tone-dark .text-indigo-800 {
+      color: #c7d2fe !important;
+    }
+
+    /* Thanh phím tắt (1-4 • Enter) ở màn làm bài */
+    body.tone-dark #quiz-screen .bg-slate-100\/90 {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.tone-dark #quiz-screen kbd {
+      background-color: #090d16 !important;
+      border-color: #64748b !important;
+      color: #fde047 !important;
+    }
+
+    /* Nút Câu trước khi disabled */
+    body.tone-dark #btn-prev:disabled {
+      background-color: #1e293b !important;
+      color: #94a3b8 !important;
+      border: 1px solid #475569 !important;
+      opacity: 0.85 !important;
+    }
+
+    body.tone-dark #btn-prev:not(:disabled) {
+      background-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+
+    /* Modal chọn chế độ LS&ĐL */
+    body.tone-dark #history-mode-modal button[onclick*="startHistoryMode"] {
+      background-color: #1e293b !important;
+      border-color: #64748b !important;
+      color: #f8fafc !important;
+    }
+
+    body.tone-dark #history-mode-modal button[onclick*="startHistoryMode"]:hover {
+      background-color: #334155 !important;
+      border-color: #f87171 !important;
+    }
+
+    /* Modal Đang online */
+    body.tone-dark #online-modal .bg-white {
+      background-color: #0f172a !important;
+      border-color: #10b981 !important;
+    }
+
+    body.tone-dark #online-users-list > div {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+
+    /* Thẻ môn học & nút tổng hợp */
+    body.tone-dark #home-screen button[onclick*="startQuiz('all')"] {
+      background: linear-gradient(90deg, #450a0a 0%, #7f1d1d 55%, #78350f 100%) !important;
+      border-color: #f87171 !important;
+      color: #fffbeb !important;
+    }
+
+    body.tone-dark #home-screen button[onclick*="startQuiz('all')"] .text-slate-900 {
+      color: #ffffff !important;
+    }
+
+    body.tone-dark #home-screen button[onclick*="startQuiz('all')"] .text-slate-600 {
+      color: #fde68a !important;
+    }
+
+    body.tone-dark #home-screen button[onclick*="startQuiz('all')"] .text-red-700,
+    body.tone-dark #home-screen button[onclick*="startQuiz('all')"] .text-red-600 {
+      color: #fde047 !important;
+    }
+
+    body.tone-dark #subject-cards button {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+
+    body.tone-dark #subject-cards button:hover {
+      background-color: #334155 !important;
+      border-color: #f87171 !important;
+    }
+
+    /* Đáp án trắc nghiệm */
     body.tone-dark .option-btn {
       background-color: #1e293b !important;
       border-color: #475569 !important;
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
 
     body.tone-dark .option-btn:hover {
@@ -314,7 +476,7 @@
 
       <!-- Mục Tất cả câu hỏi (3 môn) -->
       <div class="pt-1">
-        <button type="button" onclick="startQuiz('all')" class="w-full text-left p-3.5 rounded-2xl border-2 border-red-300 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 hover:border-red-500 transition shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="startQuiz('all')" class="w-full text-left p-3.5 rounded-2xl border-2 border-red-400 bg-gradient-to-r from-red-100 via-amber-100 to-orange-100 hover:border-red-600 transition shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold">
               TỔNG HỢP 3 MÔN
