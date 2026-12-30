@@ -115,7 +115,7 @@
 
   <!-- Thanh tiêu đề trên cùng -->
   <header class="sticky top-0 z-30 border-b border-red-200/70 bg-white/90 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <!-- Logo SVG sang trọng, không dùng emoji -->
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-900 via-red-700 to-amber-600 p-0.5 shadow-md ring-1 ring-amber-400/70 shrink-0">
@@ -157,9 +157,9 @@
     </div>
   </header>
 
-  <main class="relative z-20 max-w-5xl mx-auto px-4 py-6 space-y-6">
+  <main class="relative z-20 max-w-5xl mx-auto px-4 py-3 space-y-3">
     <!-- Dải chúc Xuân lấp chỗ trống, vẫn chừa khoảng cách trước khung chọn môn -->
-    <section id="tet-banner" class="rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-amber-50 px-5 py-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+    <section id="tet-banner" class="rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-amber-50 px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
       <div>
         <div class="text-xs uppercase tracking-wider font-extrabold text-amber-200">Chào Xuân 2027</div>
         <div class="text-base sm:text-lg font-bold">Chúc các bạn lớp 6 ôn tập chắc kiến thức, làm bài đạt điểm cao!</div>
@@ -170,9 +170,9 @@
     </section>
 
     <!-- MÀN HÌNH CHÍNH -->
-    <section id="home-screen" class="card-panel p-6 sm:p-8 space-y-6">
+    <section id="home-screen" class="card-panel p-4 sm:p-5 space-y-3.5">
       <!-- Countdown Năm Mới 2027 -->
-      <div id="ny-countdown-card" class="rounded-2xl bg-gradient-to-br from-red-800 via-red-700 to-red-900 border-2 border-amber-400/80 text-amber-50 p-5 sm:p-6 shadow-lg text-center space-y-4">
+      <div id="ny-countdown-card" class="rounded-2xl bg-gradient-to-br from-red-800 via-red-700 to-red-900 border-2 border-amber-400/80 text-amber-50 p-3.5 sm:p-4 shadow-md text-center space-y-2.5">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
             Đếm ngược Năm Mới
@@ -187,19 +187,19 @@
 
         <div id="ny-countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-xl mx-auto">
           <div class="rounded-2xl bg-red-950/60 border border-amber-300/40 px-2 py-3 sm:py-4 shadow-inner">
-            <div id="cd-days" class="text-2xl sm:text-4xl font-black text-amber-300 tabular-nums">00</div>
+            <div id="cd-days" class="text-xl sm:text-3xl font-black text-amber-300 tabular-nums">00</div>
             <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-100 mt-1">Ngày</div>
           </div>
           <div class="rounded-2xl bg-red-950/60 border border-amber-300/40 px-2 py-3 sm:py-4 shadow-inner">
-            <div id="cd-hours" class="text-2xl sm:text-4xl font-black text-amber-300 tabular-nums">00</div>
+            <div id="cd-hours" class="text-xl sm:text-3xl font-black text-amber-300 tabular-nums">00</div>
             <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-100 mt-1">Giờ</div>
           </div>
           <div class="rounded-2xl bg-red-950/60 border border-amber-300/40 px-2 py-3 sm:py-4 shadow-inner">
-            <div id="cd-minutes" class="text-2xl sm:text-4xl font-black text-amber-300 tabular-nums">00</div>
+            <div id="cd-minutes" class="text-xl sm:text-3xl font-black text-amber-300 tabular-nums">00</div>
             <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-100 mt-1">Phút</div>
           </div>
           <div class="rounded-2xl bg-red-950/60 border border-amber-300/40 px-2 py-3 sm:py-4 shadow-inner">
-            <div id="cd-seconds" class="text-2xl sm:text-4xl font-black text-amber-300 tabular-nums">00</div>
+            <div id="cd-seconds" class="text-xl sm:text-3xl font-black text-amber-300 tabular-nums">00</div>
             <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-100 mt-1">Giây</div>
           </div>
         </div>
@@ -221,7 +221,7 @@
 
       <!-- Mục Tất cả câu hỏi (3 môn) -->
       <div class="pt-1">
-        <button type="button" onclick="startQuiz('all')" class="w-full text-left p-5 rounded-2xl border-2 border-red-300 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 hover:border-red-500 transition shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <button type="button" onclick="startQuiz('all')" class="w-full text-left p-3.5 rounded-2xl border-2 border-red-300 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 hover:border-red-500 transition shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold">
               TỔNG HỢP 3 MÔN
@@ -238,11 +238,19 @@
     </section>
 
     <!-- MÀN HÌNH LÀM BÀI -->
-    <section id="quiz-screen" class="card-panel p-4 sm:p-5 space-y-3 hidden">
+    <section id="quiz-screen" class="card-panel p-3.5 sm:p-4 space-y-2.5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span id="quiz-subject-badge" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-xs"></span>
           <span id="quiz-counter" class="text-xs sm:text-sm font-bold text-slate-700"></span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 border border-slate-200 text-[11px] font-semibold text-slate-600">
+          <span>Phím tắt:</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-800">1–4</kbd>
+          <span>chọn A–D</span>
+          <span class="text-slate-300">•</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-800">Enter</kbd>
+          <span>câu tiếp</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <span id="score-live" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs"></span>
@@ -908,7 +916,7 @@
       wrap.innerHTML = SUBJECTS.map((sub) => {
         const count = questionBank.filter((q) => q.subject === sub.id).length;
         return `
-          <button type="button" onclick="startQuiz('${sub.id}')" class="text-left p-5 rounded-2xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/40 transition shadow-sm space-y-2">
+          <button type="button" onclick="startQuiz('${sub.id}')" class="text-left p-3.5 rounded-2xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/40 transition shadow-sm space-y-1.5">
             <div class="flex items-center justify-between">
               <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-200 grid place-items-center">${getSubjectIconSvg(sub.id)}</div>
               <span class="text-xs font-extrabold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">${count} câu</span>
@@ -1087,7 +1095,7 @@
         optWrap.classList.remove('hidden');
         const letters = ['A', 'B', 'C', 'D'];
         optWrap.innerHTML = (q.options || []).map((opt, idx) => `
-          <button type="button" onclick="selectOption(${idx})" class="option-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-red-400 hover:bg-red-50/40 transition font-semibold text-sm text-slate-800 flex items-center gap-3">
+          <button type="button" onclick="selectOption(${idx})" class="option-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-red-400 hover:bg-red-50/40 transition font-semibold text-sm text-slate-800 flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-900 font-black text-xs grid place-items-center shrink-0">${letters[idx] || idx + 1}</span>
             <span>${opt}</span>
           </button>
@@ -1809,13 +1817,23 @@
         return;
       }
 
-      if (e.key === 'Enter' && !e.shiftKey) {
-        const quizScreen = document.getElementById('quiz-screen');
-        const activeTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
-        const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
-        const isQuizOpen = quizScreen && !quizScreen.classList.contains('hidden');
-        const isModalOpen = modal && !modal.classList.contains('hidden');
-        if (isQuizOpen && !isModalOpen && !isTyping && answeredCurrent) {
+      const quizScreen = document.getElementById('quiz-screen');
+      const activeTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
+      const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+      const isQuizOpen = quizScreen && !quizScreen.classList.contains('hidden');
+      const isModalOpen = modal && !modal.classList.contains('hidden');
+
+      if (isQuizOpen && !isModalOpen && !isTyping) {
+        if (!answeredCurrent && ['1', '2', '3', '4'].includes(e.key)) {
+          const q = currentQuestions[currentIndex];
+          const optIdx = Number(e.key) - 1;
+          if (q && q.type === 'mcq' && Array.isArray(q.options) && optIdx < q.options.length) {
+            e.preventDefault();
+            selectOption(optIdx);
+            return;
+          }
+        }
+        if (e.key === 'Enter' && !e.shiftKey && answeredCurrent) {
           e.preventDefault();
           nextQuestion();
         }
