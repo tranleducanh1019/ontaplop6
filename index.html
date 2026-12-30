@@ -269,7 +269,7 @@
             ← Câu trước
           </button>
           <button id="btn-next" type="button" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
-            Câu tiếp theo →
+            Câu tiếp theo / ấn enter →
           </button>
         </div>
       </div>
@@ -968,7 +968,7 @@
       const btnPrev = document.getElementById('btn-prev');
       if (btnPrev) btnPrev.disabled = currentIndex === 0;
       if (btnNext) {
-        btnNext.textContent = currentIndex + 1 < currentQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →';
+        btnNext.textContent = currentIndex + 1 < currentQuestions.length ? 'Câu tiếp theo / ấn enter →' : 'Xem kết quả / ấn enter →';
       }
 
       if (optWrap) { optWrap.innerHTML = ''; optWrap.classList.add('hidden'); }
@@ -1773,6 +1773,19 @@
       if (modal && !modal.classList.contains('hidden') && e.code === 'Space') {
         e.preventDefault();
         flapBird();
+        return;
+      }
+
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const quizScreen = document.getElementById('quiz-screen');
+        const activeTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
+        const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+        const isQuizOpen = quizScreen && !quizScreen.classList.contains('hidden');
+        const isModalOpen = modal && !modal.classList.contains('hidden');
+        if (isQuizOpen && !isModalOpen && !isTyping && answeredCurrent) {
+          e.preventDefault();
+          nextQuestion();
+        }
       }
     });
 
