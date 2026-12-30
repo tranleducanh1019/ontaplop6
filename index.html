@@ -165,7 +165,7 @@
         <div class="text-base sm:text-lg font-bold">Chúc các bạn lớp 6 ôn tập chắc kiến thức, làm bài đạt điểm cao!</div>
       </div>
       <div id="total-bank-badge" class="px-3.5 py-1.5 rounded-xl bg-black/20 text-amber-200 font-extrabold text-sm">
-        89 câu hỏi
+        105 câu hỏi
       </div>
     </section>
 
@@ -230,7 +230,7 @@
             <div class="text-sm text-slate-600">Luyện tập toàn bộ ngân hàng câu hỏi Lịch sử &amp; Địa lí, KHTN và Ngữ văn.</div>
           </div>
           <div class="text-right">
-            <div id="all-count-label" class="text-2xl font-black text-red-700">89 câu</div>
+            <div id="all-count-label" class="text-2xl font-black text-red-700">105 câu</div>
             <div class="text-xs font-bold text-red-600">Bắt đầu ngay →</div>
           </div>
         </button>
@@ -316,6 +316,129 @@
       </div>
     </section>
 
+    <!-- MÀN HÌNH THẺ GHI NHỚ ĐỊA LÍ -->
+    <section id="flashcard-screen" class="card-panel p-4 sm:p-6 space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-xs">THẺ GHI NHỚ • ĐỊA LÍ</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Giải thích phân bố mưa ở Trái Đất</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="fc-counter" class="text-xs sm:text-sm font-bold text-slate-700">Thẻ 1 / 4</span>
+          <button type="button" onclick="showScreen('home-screen')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm">
+            Quay lại
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div id="fc-card" onclick="flipFlashcard()" class="cursor-pointer rounded-2xl border-2 border-red-300 bg-gradient-to-br from-red-50 via-white to-amber-50 p-5 min-h-[230px] flex flex-col justify-between shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span id="fc-tag" class="px-2.5 py-1 rounded-full bg-red-700 text-amber-100 text-xs font-extrabold">MẶT TRƯỚC</span>
+              <span class="text-xs font-semibold text-slate-500">Bấm vào thẻ để lật</span>
+            </div>
+            <div class="py-4 space-y-2">
+              <div id="fc-title" class="text-lg sm:text-xl font-black text-red-900"></div>
+              <div id="fc-body" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            </div>
+            <div class="text-xs font-bold text-amber-800">Mẹo: Bấm ← / → hoặc nút bên dưới để đổi thẻ</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">
+              ← Thẻ trước
+            </button>
+            <button type="button" onclick="flipFlashcard()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-amber-100 font-bold text-xs sm:text-sm">
+              Lật thẻ
+            </button>
+            <button type="button" onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm">
+              Thẻ tiếp →
+            </button>
+          </div>
+        </div>
+
+        <!-- Hình vẽ sơ đồ Áp cao cận chí tuyến - Áp thấp xích đạo - Hướng gió -->
+        <div class="lg:col-span-5 rounded-2xl border border-red-200 bg-white p-4 space-y-2 shadow-sm">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-red-800 text-center">
+            Sơ đồ khí áp &amp; hướng gió
+          </div>
+          <svg viewBox="0 0 320 340" class="w-full h-auto rounded-xl bg-red-50/50 border border-red-100" role="img" aria-label="Sơ đồ áp cao cận chí tuyến, áp thấp xích đạo và hướng gió">
+            <defs>
+              <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+              </marker>
+            </defs>
+
+            <!-- Đai áp cao cận chí tuyến Bắc -->
+            <line x1="18" y1="54" x2="302" y2="54" stroke="#1d4ed8" stroke-width="2.5"/>
+            <circle cx="46" cy="54" r="14" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
+            <text x="46" y="59" text-anchor="middle" font-size="15" font-weight="900" fill="#b91c1c">+</text>
+            <rect x="70" y="34" width="222" height="36" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="181" y="51" text-anchor="middle" font-size="12" font-weight="800" fill="#7f1d1d">ÁP CAO CẬN CHÍ TUYẾN (Bắc)</text>
+            <text x="181" y="65" text-anchor="middle" font-size="10" font-weight="600" fill="#991b1b">Khí áp cao (+)</text>
+
+            <!-- Mũi tên gió từ áp cao Bắc -> áp thấp Xích đạo -->
+            <line x1="120" y1="74" x2="120" y2="146" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arrowRed)"/>
+            <line x1="205" y1="74" x2="205" y2="146" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arrowRed)"/>
+            <text x="162" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">Gió thổi: Cao → Thấp</text>
+
+            <!-- Đai áp thấp xích đạo -->
+            <line x1="18" y1="168" x2="302" y2="168" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="46" cy="168" r="14" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+            <text x="46" y="173" text-anchor="middle" font-size="16" font-weight="900" fill="#dc2626">-</text>
+            <rect x="70" y="148" width="222" height="36" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <text x="181" y="165" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">ÁP THẤP XÍCH ĐẠO</text>
+            <text x="181" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Mưa rất nhiều • Dãy hội tụ nhiệt đới</text>
+
+            <!-- Mũi tên gió từ áp cao Nam -> áp thấp Xích đạo -->
+            <line x1="120" y1="262" x2="120" y2="190" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arrowRed)"/>
+            <line x1="205" y1="262" x2="205" y2="190" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arrowRed)"/>
+            <text x="162" y="230" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">Gió thổi: Cao → Thấp</text>
+
+            <!-- Đai áp cao cận chí tuyến Nam -->
+            <line x1="18" y1="282" x2="302" y2="282" stroke="#1d4ed8" stroke-width="2.5"/>
+            <circle cx="46" cy="282" r="14" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
+            <text x="46" y="287" text-anchor="middle" font-size="15" font-weight="900" fill="#b91c1c">+</text>
+            <rect x="70" y="262" width="222" height="36" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="181" y="279" text-anchor="middle" font-size="12" font-weight="800" fill="#7f1d1d">ÁP CAO CẬN CHÍ TUYẾN (Nam)</text>
+            <text x="181" y="293" text-anchor="middle" font-size="10" font-weight="600" fill="#991b1b">Khí áp cao (+)</text>
+
+            <!-- Chú thích quy tắc -->
+            <rect x="18" y="308" width="284" height="24" rx="8" fill="#7f1d1d"/>
+            <text x="160" y="324" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047">Hướng gió gọi theo NƠI XUẤT PHÁT (Trục B - N - T - Đ)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL CHỌN CHẾ ĐỘ LỊCH SỬ & ĐỊA LÍ -->
+    <div id="history-mode-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-red-200">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-red-700">Lịch sử &amp; Địa lí</div>
+            <h3 class="text-lg font-black text-slate-900">Chọn chế độ ôn tập</h3>
+          </div>
+          <button type="button" onclick="closeHistoryModeModal()" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            Đóng
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <button type="button" onclick="startHistoryMode('both')" class="w-full text-left p-4 rounded-2xl border border-red-200 bg-red-50/70 hover:bg-red-100/80 transition">
+            <div class="font-black text-slate-900">Ôn trắc nghiệm &amp; tự luận (cả hai)</div>
+            <div class="text-xs text-slate-600 mt-0.5">Gồm đầy đủ trắc nghiệm, Đúng/Sai, điền từ, trả lời ngắn, tự luận và các câu phân bố mưa theo vở.</div>
+          </button>
+
+          <button type="button" onclick="openFlashcardScreen()" class="w-full text-left p-4 rounded-2xl border-2 border-red-600 bg-gradient-to-r from-red-700 to-red-800 text-amber-50 hover:from-red-800 hover:to-red-900 transition shadow">
+            <div class="font-black">Thẻ ghi nhớ: Giải thích phân bố mưa ở Trái Đất</div>
+            <div class="text-xs text-amber-200 mt-0.5">Lật thẻ 3 đới khí hậu + xem sơ đồ áp cao cận chí tuyến &amp; áp thấp xích đạo.</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- MÀN HÌNH KẾT QUẢ -->
     <section id="result-screen" class="card-panel p-6 sm:p-8 space-y-6 hidden">
       <div class="text-center space-y-2">
@@ -349,7 +472,7 @@
           <p class="text-sm text-slate-600">Câu tự thêm được lưu tự động trên trình duyệt của bạn.</p>
         </div>
         <button type="button" onclick="resetBankConfirm()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm transition">
-          Khôi phục mặc định (89 câu)
+          Khôi phục mặc định (105 câu)
         </button>
       </div>
 
@@ -464,7 +587,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lop6_quiz_bank_v7';
+    const STORAGE_KEY = 'lop6_quiz_bank_v9';
     const SUBJECTS = [
       { id: 'history', name: 'Lịch sử & Địa lí', code: 'SỬ - ĐỊA', desc: 'Trắc nghiệm & Đúng/Sai theo đề cương học kì I' },
       { id: 'science', name: 'Khoa học tự nhiên', code: 'KHTN', desc: 'Đo lường, nhiệt độ, lực và biến đổi' },
@@ -791,6 +914,54 @@
         });
       });
 
+      // 10 câu hỏi ôn tập bổ sung từ vở Địa lí (phân bố mưa, khí áp, hướng gió)
+      const geoExtraMcq = [
+        ['Đới lạnh (hàn đới) có lượng mưa trung bình năm như thế nào?', ['< 500 mm/năm (mưa ít / không mưa)', '500 – 1000 mm/năm', '1000 – 2000 mm/năm', '> 2500 mm/năm'], 0, 'Theo vở Địa lí: đới lạnh mưa ít / không mưa (< 500 mm/năm).'],
+        ['Vì sao ở đới lạnh hơi nước khó bốc lên để tạo mưa?', ['Vì có dãy hội tụ nhiệt đới', 'Vì bức xạ Mặt Trời rất ít nên nhiệt độ thấp', 'Vì diện tích biển quá lớn', 'Vì có gió Tây ôn đới thổi mạnh'], 1, 'Bức xạ Mặt Trời rất ít => nhiệt độ thấp => hơi nước không bốc lên được, có thể đông thành tuyết.'],
+        ['Đới ôn hòa có lượng mưa trung bình năm khoảng bao nhiêu?', ['< 300 mm/năm', '500 ~ 1000 mm/năm (mưa khá nhiều)', '2000 ~ 3000 mm/năm', 'Không có mưa'], 1, 'Đới ôn hòa có đai áp thấp ôn đới và gió Tây ôn đới nên mưa khá nhiều (500 ~ 1000 mm/năm).'],
+        ['Đới nóng có lượng mưa trung bình năm phổ biến ở mức nào?', ['< 500 mm/năm', '200 ~ 500 mm/năm', '1000 ~ 2000 mm/năm (mưa nhiều)', '50 ~ 200 mm/năm'], 2, 'Đới nóng mưa nhiều (1000 ~ 2000 mm/năm), riêng Xích đạo và cận Xích đạo mưa rất nhiều.'],
+        ['Khu vực Xích đạo và cận Xích đạo mưa rất nhiều nhờ yếu tố nào sau đây?', ['Áp cao cực và gió Đông cực', 'Nhiệt độ cao, áp thấp xích đạo, biển rộng và dãy hội tụ nhiệt đới', 'Chỉ do địa hình núi cao', 'Không khí khô lạnh quanh năm'], 1, 'Nhiệt độ cao bốc hơi mạnh, áp thấp xích đạo, diện tích biển/đại dương lớn và dãy hội tụ nhiệt đới.'],
+        ['Theo sơ đồ khí áp trong vở, gió thổi từ đâu về đâu?', ['Từ áp thấp về áp cao', 'Từ áp cao về áp thấp', 'Từ Xích đạo về hai cực', 'Song song với vĩ tuyến'], 1, 'Gió luôn thổi từ khu vực áp cao (+) về khu vực áp thấp (-).'],
+        ['Quy tắc gọi tên hướng gió là gì?', ['Gọi theo nơi gió thổi tới', 'Gọi theo nơi xuất phát của gió', 'Gọi theo tên đại dương gần nhất', 'Gọi theo mùa trong năm'], 1, 'Theo vở Địa lí: hướng gió gọi theo nơi xuất phát.'],
+        ['Đai khí áp nào nằm ở vùng Xích đạo trên sơ đồ?', ['Áp cao cực (+)', 'Áp thấp xích đạo (-)', 'Áp cao cận nhiệt đới (-)', 'Áp thấp ôn đới (+)'], 1, 'Vùng Xích đạo là đai áp thấp xích đạo (-), hai bên là áp cao cận chí tuyến (+).'],
+        ['Ở đới lạnh, ngoài nhiệt độ thấp còn có đặc điểm khí áp và gió nào làm mưa ít?', ['Áp thấp xích đạo và gió Mậu dịch', 'Áp cao cực và gió Đông cực', 'Áp thấp ôn đới và gió Tây ôn đới', 'Áp cao cận chí tuyến và gió mùa'], 1, 'Đới lạnh có áp cao cực và gió Đông cực nên không mưa / mưa rất ít.'],
+        ['Câu hỏi tự luận ngắn (vở Địa lí): Giải thích vì sao khu vực Xích đạo mưa rất nhiều và nêu quy tắc gọi tên hướng gió.', ['Nhiệt độ cao, áp thấp, biển rộng, dãy hội tụ; gió gọi theo nơi xuất phát', 'Do không có gió', 'Do áp cao cực', 'Do ít bốc hơi'], 0, 'Xích đạo có nhiệt độ cao (bốc hơi mạnh), áp thấp xích đạo, diện tích biển lớn và dãy hội tụ nhiệt đới; hướng gió gọi theo nơi xuất phát.']
+      ];
+
+      geoExtraMcq.forEach((item, i) => {
+        list.push({
+          id: `geo_extra_${i + 1}`,
+          subject: 'history',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
+      // Bổ sung thêm 6 câu trắc nghiệm phân bố mưa & khí áp bám sát vở ghi
+      const geoRainMore = [
+        ['Ở đới lạnh, hơi nước trong không khí thường chuyển thành dạng nào thay vì rơi thành mưa?', ['Sương muối quanh năm', 'Đông thành tuyết', 'Mưa đá nhiệt đới', 'Hơi nước nóng'], 1, 'Theo vở Địa lí: ở đới lạnh, hơi nước đông thành tuyết.'],
+        ['Cặp nhân tố nào cùng góp phần làm đới ôn hòa mưa khá nhiều (500 ~ 1000 mm/năm)?', ['Áp cao cực và gió Đông cực', 'Đai áp thấp ôn đới và gió Tây ôn đới', 'Áp cao cận chí tuyến và gió Mậu dịch', 'Dãy hội tụ nhiệt đới và gió mùa'], 1, 'Theo vở Địa lí: đai áp thấp ôn đới và gió Tây ôn đới => mưa khá nhiều.'],
+        ['Vì sao diện tích biển và đại dương lớn ở vùng Xích đạo làm tăng lượng mưa?', ['Vì làm giảm nhiệt độ không khí', 'Vì cung cấp lượng hơi nước bốc hơi rất nhiều', 'Vì tạo ra áp cao cực', 'Vì ngăn cản gió thổi'], 1, 'Diện tích biển, đại dương lớn => bốc hơi nhiều => mưa nhiều.'],
+        ['Yếu tố nào có mặt tại Xích đạo và cận Xích đạo giúp khu vực này mưa rất nhiều?', ['Dãy hội tụ nhiệt đới', 'Đới áp cao cực', 'Gió Đông cực khô lạnh', 'Nhiệt độ rất thấp'], 0, 'Theo vở Địa lí: có dãy hội tụ nhiệt đới => mưa nhiều.'],
+        ['Trên sơ đồ các đới khí áp, dấu (+) và dấu (-) lần lượt biểu thị cho điều gì?', ['(+) Áp cao, (-) Áp thấp', '(+) Áp thấp, (-) Áp cao', '(+) Gió mùa, (-) Gió Đông cực', '(+) Mưa ít, (-) Không mưa'], 0, 'Trên sơ đồ: vòng tròn (+) là áp cao cận chí tuyến, vòng tròn (-) là áp thấp xích đạo.'],
+        ['Theo sơ đồ hướng gió trong vở, khi xác định hướng gió ta dựa vào trục phương hướng nào?', ['Đông - Tây - Bắc - Nam (trục B - N - T - Đ)', 'Chỉ hướng Bắc', 'Chỉ hướng Nam', 'Không cần trục phương hướng'], 0, 'Dùng trục B - N - T - Đ và gọi tên hướng gió theo nơi xuất phát.']
+      ];
+
+      geoRainMore.forEach((item, i) => {
+        list.push({
+          id: `geo_rain_more_${i + 1}`,
+          subject: 'history',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
       return list;
     }
 
@@ -816,6 +987,8 @@
       try {
         localStorage.removeItem('lop6_quiz_bank_v1');
         localStorage.removeItem('lop6_quiz_bank_v6');
+        localStorage.removeItem('lop6_quiz_bank_v7');
+        localStorage.removeItem('lop6_quiz_bank_v8');
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -888,7 +1061,7 @@
     }
 
     function showScreen(screenId) {
-      ['home-screen', 'quiz-screen', 'result-screen', 'manage-screen'].forEach((id) => {
+      ['home-screen', 'quiz-screen', 'result-screen', 'manage-screen', 'flashcard-screen'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', id !== screenId);
       });
@@ -916,7 +1089,7 @@
       wrap.innerHTML = SUBJECTS.map((sub) => {
         const count = questionBank.filter((q) => q.subject === sub.id).length;
         return `
-          <button type="button" onclick="startQuiz('${sub.id}')" class="text-left p-3.5 rounded-2xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/40 transition shadow-sm space-y-1.5">
+          <button type="button" onclick="${sub.id === 'history' ? 'openHistoryModeModal()' : `startQuiz('${sub.id}')`}" class="text-left p-3.5 rounded-2xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/40 transition shadow-sm space-y-1.5">
             <div class="flex items-center justify-between">
               <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-200 grid place-items-center">${getSubjectIconSvg(sub.id)}</div>
               <span class="text-xs font-extrabold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">${count} câu</span>
@@ -1842,6 +2015,98 @@
 
     const fCanvas = document.getElementById('flappy-canvas');
     if (fCanvas) fCanvas.addEventListener('pointerdown', flapBird);
+
+    const FLASHCARDS = [
+      {
+        title: 'Đới nóng (1000 ~ 2000 mm/năm) – Mưa nhiều',
+        front: 'Vì sao khu vực Xích đạo và cận Xích đạo (đới nóng) có lượng mưa rất nhiều?',
+        back: '• Nhiệt độ cao => bốc hơi mạnh => mưa nhiều.\n• Có đai áp thấp xích đạo (-).\n• Diện tích biển, đại dương rộng lớn => nguồn hơi nước dồi dào.\n• Có dãy hội tụ nhiệt đới => mưa rất nhiều.'
+      },
+      {
+        title: 'Đới ôn hòa (500 ~ 1000 mm/năm) – Mưa khá nhiều',
+        front: 'Những yếu tố nào tạo nên lượng mưa khá nhiều ở đới ôn hòa?',
+        back: '• Chịu tác động của đai áp thấp ôn đới.\n• Hoạt động của gió Tây ôn đới đưa ẩm vào đất liền.\n• Lượng mưa trung bình năm khoảng 500 ~ 1000 mm/năm.'
+      },
+      {
+        title: 'Đới lạnh (< 500 mm/năm) – Mưa ít / không mưa',
+        front: 'Vì sao đới lạnh (hàn đới) mưa ít hoặc gần như không mưa?',
+        back: '• Bức xạ Mặt Trời rất ít => nhiệt độ thấp => hơi nước khó bốc lên.\n• Hơi nước dễ ngưng kết / đông thành tuyết.\n• Có áp cao cực (+) và gió Đông cực => không khí khô, khó gây mưa.'
+      },
+      {
+        title: 'Khí áp & quy tắc gọi tên hướng gió',
+        front: 'Gió thổi theo chiều khí áp nào và hướng gió được gọi theo quy tắc gì?',
+        back: '• Gió thổi từ áp cao (+) về áp thấp (-).\n• Theo sơ đồ: Áp cao cận chí tuyến (+) thổi về Áp thấp xích đạo (-).\n• Hướng gió gọi theo NƠI XUẤT PHÁT (trên trục B - N - T - Đ).'
+      }
+    ];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function openHistoryModeModal() {
+      const m = document.getElementById('history-mode-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeHistoryModeModal() {
+      const m = document.getElementById('history-mode-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function startHistoryMode(mode) {
+      closeHistoryModeModal();
+      currentSubject = 'history';
+      const basePool = questionBank.filter((q) => q.subject === 'history').map(cloneQuestionForQuiz);
+      const pool = mode === 'both'
+        ? basePool
+        : mode === 'essay'
+          ? basePool.filter((q) => q.type === 'short' || q.type === 'essay')
+          : basePool.filter((q) => q.type !== 'short' && q.type !== 'essay');
+      const chkShuffle = document.getElementById('chk-shuffle-start');
+      currentQuestions = (chkShuffle && chkShuffle.checked) ? shuffleArray(pool) : pool;
+      currentIndex = 0;
+      score = 0;
+      reviewRecords = [];
+      quizStates = [];
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function openFlashcardScreen() {
+      closeHistoryModeModal();
+      fcIndex = 0;
+      fcFlipped = false;
+      showScreen('flashcard-screen');
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = FLASHCARDS[fcIndex];
+      if (!card) return;
+      const counter = document.getElementById('fc-counter');
+      const tag = document.getElementById('fc-tag');
+      const title = document.getElementById('fc-title');
+      const body = document.getElementById('fc-body');
+      if (counter) counter.textContent = `Thẻ ${fcIndex + 1} / ${FLASHCARDS.length}`;
+      if (tag) tag.textContent = fcFlipped ? 'MẶT SAU • GIẢI THÍCH' : 'MẶT TRƯỚC • CÂU HỎI';
+      if (title) title.textContent = card.title;
+      if (body) body.textContent = fcFlipped ? card.back : card.front;
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % FLASHCARDS.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
 
     function initNewYearCountdown() {
       const daysEl = document.getElementById('cd-days');
