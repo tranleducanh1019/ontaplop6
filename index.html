@@ -114,7 +114,7 @@
   <div class="tet-couplet right">HỌC HÀNH ĐỖ ĐẠT THÀNH CÔNG</div>
 
   <!-- Thanh tiêu đề trên cùng -->
-  <header class="sticky top-0 z-30 border-b border-red-200/70 bg-white/90 backdrop-blur">
+  <header class="sticky top-0 z-[45] border-b border-red-200/70 bg-white/95 backdrop-blur">
     <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <!-- Logo SVG sang trọng, không dùng emoji -->
@@ -138,10 +138,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div id="online-badge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5" title="Cần điền SUPABASE_URL để đếm online thực">
+        <button id="online-badge" type="button" onclick="toggleOnlineModal()" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer" title="Bấm để xem danh sách người đang online và đổi biệt danh">
           <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
           <span>Đang online: --</span>
-        </div>
+        </button>
         <button type="button" onclick="showScreen('home-screen')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
           Trang chủ
         </button>
@@ -565,6 +565,70 @@
           Gửi
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL CHÀO MỪNG & YÊU CẦU NHẬP BIỆT DANH LẦN ĐẦU -->
+  <div id="welcome-nickname-modal" class="fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border-2 border-red-300 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-red-700 to-amber-600 grid place-items-center shadow-md">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 text-amber-100" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-black text-slate-900">Chào mừng bạn!</h3>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Nhập biệt danh của bạn để hiển thị trong danh sách <strong>Đang online</strong>. Trình duyệt này sẽ tự nhớ cho lần sau.
+        </p>
+      </div>
+      <form onsubmit="submitWelcomeNickname(event)" class="space-y-3">
+        <input id="welcome-nickname-input" type="text" required maxlength="24" placeholder="VD: Minh 6A, Lan..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 text-center focus:outline-none focus:border-red-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-extrabold text-sm shadow transition">
+          Vào ôn tập ngay
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-500">Nên dùng biệt danh thay vì họ tên đầy đủ.</p>
+    </div>
+  </div>
+
+  <!-- MODAL DANH SÁCH NGƯỜI ĐANG ONLINE & ĐỔI BIỆT DANH -->
+  <div id="online-modal" class="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if (event.target === this) toggleOnlineModal(false)">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-emerald-200">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Đang online</h3>
+            <p class="text-xs text-slate-500">Danh sách theo thời gian thực (biệt danh tự chọn)</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleOnlineModal(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs text-slate-700">
+          Đóng
+        </button>
+      </div>
+
+      <form onsubmit="saveOnlineNickname(event)" class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+        <label for="online-nickname-input" class="block text-xs font-extrabold text-emerald-900">Biệt danh của bạn</label>
+        <div class="flex items-center gap-2">
+          <input id="online-nickname-input" type="text" maxlength="24" placeholder="VD: Minh 6A, Lan..." class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-600" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shrink-0 transition">
+            Lưu tên
+          </button>
+        </div>
+        <p id="online-nickname-note" class="text-[11px] text-emerald-800 font-medium">Nên dùng biệt danh thay vì họ tên đầy đủ.</p>
+      </form>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <span>Người đang có mặt</span>
+          <span id="online-modal-count" class="text-emerald-700">0 người</span>
+        </div>
+        <div id="online-users-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Đang kết nối...</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2159,6 +2223,70 @@
 
     const SUPABASE_URL = 'https://vboejqgpsuabbsdjxqom.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_di7GCwjF7H98_pJp1h_ucQ_Y6Aozlqo';
+    const NICKNAME_STORAGE_KEY = 'ontaplop6_nickname_v1';
+    let onlineChannel = null;
+    let onlineClientId = 'user_' + Math.random().toString(36).slice(2, 10);
+    let onlineUsersCache = [];
+    let onlineSubscribed = false;
+
+    function hasSavedOnlineNickname() {
+      try {
+        return Boolean((localStorage.getItem(NICKNAME_STORAGE_KEY) || '').trim());
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getOnlineNickname() {
+      try {
+        const saved = (localStorage.getItem(NICKNAME_STORAGE_KEY) || '').trim();
+        return saved || 'Học sinh ẩn danh';
+      } catch (e) {
+        return 'Học sinh ẩn danh';
+      }
+    }
+
+    function checkWelcomeNickname() {
+      if (hasSavedOnlineNickname()) return;
+      const modal = document.getElementById('welcome-nickname-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('welcome-nickname-input');
+      if (input) setTimeout(() => input.focus(), 100);
+    }
+
+    async function submitWelcomeNickname(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('welcome-nickname-input');
+      const raw = input ? input.value.trim().slice(0, 24) : '';
+      if (!raw) return;
+      try {
+        localStorage.setItem(NICKNAME_STORAGE_KEY, raw);
+      } catch (err) {}
+
+      const modal = document.getElementById('welcome-nickname-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (onlineChannel && onlineSubscribed) {
+        try {
+          await onlineChannel.track({ name: raw, joinedAt: Date.now() });
+        } catch (err) {}
+      } else {
+        const me = onlineUsersCache.find((u) => u.isMe);
+        if (me) me.name = raw;
+        renderOnlineUsersList();
+      }
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
 
     function setOnlineBadgeText(text, isLive) {
       const el = document.getElementById('online-badge');
@@ -2173,6 +2301,97 @@
       }
     }
 
+    function renderOnlineUsersList() {
+      const listEl = document.getElementById('online-users-list');
+      const countEl = document.getElementById('online-modal-count');
+      if (countEl) countEl.textContent = `${onlineUsersCache.length} người`;
+      if (!listEl) return;
+
+      if (!onlineUsersCache.length) {
+        listEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Chưa có dữ liệu người online.</div>';
+        return;
+      }
+
+      listEl.innerHTML = onlineUsersCache.map((u) => `
+        <div class="px-3 py-2 rounded-xl border ${u.isMe ? 'border-emerald-300 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full ${u.isMe ? 'bg-emerald-600' : 'bg-emerald-400'} shrink-0"></span>
+            <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtmlSafe(u.name)}</span>
+          </div>
+          ${u.isMe ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">Bạn</span>' : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleOnlineModal(forceState) {
+      const modal = document.getElementById('online-modal');
+      if (!modal) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : modal.classList.contains('hidden');
+      modal.classList.toggle('hidden', !shouldOpen);
+      modal.classList.toggle('flex', shouldOpen);
+      if (shouldOpen) {
+        const input = document.getElementById('online-nickname-input');
+        if (input) input.value = getOnlineNickname() === 'Học sinh ẩn danh' ? '' : getOnlineNickname();
+        if (!onlineUsersCache.length) {
+          onlineUsersCache = [{ key: onlineClientId, name: getOnlineNickname(), isMe: true }];
+        }
+        renderOnlineUsersList();
+        if (onlineChannel && onlineSubscribed) {
+          onlineChannel.track({ name: getOnlineNickname(), joinedAt: Date.now() }).catch(() => {});
+        } else {
+          initRealtimeOnlineCounter();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleOnlineModal(false);
+      }
+    });
+
+    // Tự động đồng bộ lại khi thoát ra vào lại / đổi tab quay lại
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (onlineChannel && onlineSubscribed) {
+          onlineChannel.track({ name: getOnlineNickname(), joinedAt: Date.now() }).catch(() => {});
+        } else {
+          initRealtimeOnlineCounter();
+        }
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      if (onlineChannel && onlineSubscribed) {
+        onlineChannel.track({ name: getOnlineNickname(), joinedAt: Date.now() }).catch(() => {});
+      }
+    });
+
+    async function saveOnlineNickname(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('online-nickname-input');
+      const note = document.getElementById('online-nickname-note');
+      const raw = input ? input.value.trim().slice(0, 24) : '';
+      const finalName = raw || 'Học sinh ẩn danh';
+      try {
+        if (raw) localStorage.setItem(NICKNAME_STORAGE_KEY, raw);
+        else localStorage.removeItem(NICKNAME_STORAGE_KEY);
+      } catch (err) {}
+
+      if (onlineChannel && onlineSubscribed) {
+        try {
+          await onlineChannel.track({ name: finalName, joinedAt: Date.now() });
+        } catch (err) {}
+      } else {
+        const me = onlineUsersCache.find((u) => u.isMe);
+        if (me) me.name = finalName;
+        renderOnlineUsersList();
+      }
+      if (note) {
+        note.textContent = `Đã lưu biệt danh: "${finalName}".`;
+      }
+    }
+
     function initRealtimeOnlineCounter() {
       const cleanUrl = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
       const cleanKey = (SUPABASE_PUBLISHABLE_KEY || '').trim();
@@ -2181,33 +2400,42 @@
         return;
       }
 
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-      script.onload = () => {
+      const connectSupabase = () => {
         try {
           if (!window.supabase || !window.supabase.createClient) {
             setOnlineBadgeText('Online: lỗi SDK', false);
             return;
           }
           const client = window.supabase.createClient(cleanUrl, cleanKey);
-          const clientId = 'user_' + Math.random().toString(36).slice(2, 10);
-          const channel = client.channel('ontaplop6_online_room', {
-            config: { presence: { key: clientId } }
+          onlineChannel = client.channel('ontaplop6_online_room', {
+            config: { presence: { key: onlineClientId } }
           });
 
           const updateCount = () => {
-            const state = channel.presenceState();
-            const count = Object.keys(state || {}).length;
-            setOnlineBadgeText(`Đang online: ${Math.max(1, count)}`, true);
+            const state = onlineChannel.presenceState() || {};
+            const keys = Object.keys(state);
+            onlineUsersCache = keys.map((key) => {
+              const metas = state[key] || [];
+              const latest = metas[metas.length - 1] || {};
+              return {
+                key,
+                name: (latest.name && String(latest.name).trim()) ? String(latest.name).trim() : 'Học sinh ẩn danh',
+                isMe: key === onlineClientId
+              };
+            }).sort((a, b) => (b.isMe ? 1 : 0) - (a.isMe ? 1 : 0));
+
+            setOnlineBadgeText(`Đang online: ${Math.max(1, keys.length)}`, true);
+            renderOnlineUsersList();
           };
 
-          channel
+          onlineChannel
             .on('presence', { event: 'sync' }, updateCount)
             .on('presence', { event: 'join' }, updateCount)
             .on('presence', { event: 'leave' }, updateCount)
             .subscribe(async (status) => {
               if (status === 'SUBSCRIBED') {
-                await channel.track({ joinedAt: Date.now() });
+                onlineSubscribed = true;
+                await onlineChannel.track({ name: getOnlineNickname(), joinedAt: Date.now() });
                 updateCount();
               }
             });
@@ -2215,6 +2443,16 @@
           setOnlineBadgeText('Online: lỗi kết nối', false);
         }
       };
+      if (window.supabase && window.supabase.createClient) {
+        connectSupabase();
+        return;
+      }
+      const existingScript = document.querySelector('script[data-supabase-sdk="1"]');
+      if (existingScript) return;
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      script.setAttribute('data-supabase-sdk', '1');
+      script.onload = connectSupabase;
       script.onerror = () => setOnlineBadgeText('Online: offline', false);
       document.head.appendChild(script);
     }
@@ -2225,6 +2463,7 @@
     updateGeminiKeyStatus();
     initNewYearCountdown();
     initRealtimeOnlineCounter();
+    checkWelcomeNickname();
     showScreen('home-screen');
   </script>
 </body>
