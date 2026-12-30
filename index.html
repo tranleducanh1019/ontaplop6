@@ -264,9 +264,14 @@
         <button type="button" onclick="showAiHint()" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm transition">
           AI gợi ý
         </button>
-        <button id="btn-next" type="button" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
-          Câu tiếp theo →
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-prev" type="button" onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Câu trước
+          </button>
+          <button id="btn-next" type="button" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+            Câu tiếp theo →
+          </button>
+        </div>
       </div>
     </section>
 
@@ -756,6 +761,7 @@
     let answeredCurrent = false;
     let tfSelections = [];
     let reviewRecords = [];
+    let quizStates = [];
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -904,6 +910,7 @@
       currentIndex = 0;
       score = 0;
       reviewRecords = [];
+      quizStates = [];
       showScreen('quiz-screen');
       renderQuestion();
     }
@@ -958,6 +965,8 @@
       if (aiBox) { aiBox.classList.add('hidden'); aiBox.textContent = ''; }
       if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
       if (sampleBox) { sampleBox.classList.add('hidden'); sampleBox.textContent = ''; }
+      const btnPrev = document.getElementById('btn-prev');
+      if (btnPrev) btnPrev.disabled = currentIndex === 0;
       if (btnNext) {
         btnNext.textContent = currentIndex + 1 < currentQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →';
       }
@@ -993,6 +1002,7 @@
           const btnCheck = document.getElementById('btn-check-tf');
           if (btnCheck) btnCheck.disabled = false;
         }
+        if (quizStates[currentIndex]) restoreQuestionState(q, quizStates[currentIndex]);
         return;
       }
 
@@ -1016,6 +1026,7 @@
             Kiểm tra điền từ
           </button>
         `;
+        if (quizStates[currentIndex]) restoreQuestionState(q, quizStates[currentIndex]);
         return;
       }
 
@@ -1035,6 +1046,7 @@
         }
         if (input) { input.value = ''; input.disabled = false; }
         if (btnSubmit) btnSubmit.disabled = false;
+        if (quizStates[currentIndex]) restoreQuestionState(q, quizStates[currentIndex]);
         return;
       }
 
@@ -1047,6 +1059,83 @@
             <span>${opt}</span>
           </button>
         `).join('');
+      }
+
+      if (quizStates[currentIndex]) {
+        restoreQuestionState(q, quizStates[currentIndex]);
+      }
+    }
+
+    function restoreQuestionState(q, st) {
+      answeredCurrent = true;
+      const fb = document.getElementById('feedback-box');
+      if (st.type === 'mcq') {
+        const btns = document.querySelectorAll('#options-container .option-btn');
+        btns.forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === q.answer) btn.classList.add('correct');
+          else if (i === st.selectedIdx) btn.classList.add('wrong');
+        });
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = st.isCorrect
+            ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+            : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+          fb.textContent = (st.isCorrect ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
+        }
+      } else if (st.type === 'tf') {
+        tfSelections = st.selections.slice();
+        tfSelections.forEach((val, idx) => {
+          const btnT = document.getElementById(`tf-true-${idx}`);
+          const btnF = document.getElementById(`tf-false-${idx}`);
+          if (btnT) {
+            btnT.disabled = true;
+            btnT.className = val === true
+              ? 'px-3.5 py-1.5 rounded-xl border border-emerald-600 bg-emerald-600 text-white font-bold text-xs'
+              : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs opacity-60';
+          }
+          if (btnF) {
+            btnF.disabled = true;
+            btnF.className = val === false
+              ? 'px-3.5 py-1.5 rounded-xl border border-rose-600 bg-rose-600 text-white font-bold text-xs'
+              : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs opacity-60';
+          }
+        });
+        const btnCheck = document.getElementById('btn-check-tf');
+        if (btnCheck) btnCheck.disabled = true;
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = st.isCorrect
+            ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+            : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+          fb.textContent = (st.isCorrect ? 'Chính xác cả 4 ý! ' : 'Chưa đúng hết các ý. ') + (q.explain || '');
+        }
+      } else if (st.type === 'fill') {
+        st.chosen.forEach((val, i) => {
+          const el = document.getElementById(`fill-select-${i}`);
+          if (el) { el.value = val; el.disabled = true; }
+        });
+        const btnCheck = document.getElementById('btn-check-fill');
+        if (btnCheck) btnCheck.disabled = true;
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = st.isCorrect
+            ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+            : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+          fb.textContent = (st.isCorrect ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
+        }
+      } else if (st.type === 'open') {
+        const input = document.getElementById('open-answer-input');
+        const btnSubmit = document.getElementById('btn-submit-open');
+        if (input) { input.value = st.userText; input.disabled = true; }
+        if (btnSubmit) btnSubmit.disabled = true;
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = st.isCorrect
+            ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+            : 'px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-semibold';
+          fb.textContent = `Đã ghi nhận (${st.matched}/${st.kwLen} ý khớp từ khóa). ${q.sampleAnswer || q.explain || ''}`;
+        }
       }
     }
 
@@ -1077,14 +1166,15 @@
       }
 
       const letters = ['A', 'B', 'C', 'D'];
-      reviewRecords.push({
+      quizStates[currentIndex] = { type: 'mcq', selectedIdx: idx, isCorrect };
+      reviewRecords[currentIndex] = {
         question: q.question,
         userText: `${letters[idx]}. ${q.options[idx]}`,
         correctText: `Đáp án đúng: ${letters[q.answer]}. ${q.options[q.answer]}`,
         explain: q.explain || '',
         isCorrect,
         questionObj: q
-      });
+      };
     }
 
     function toggleTfSelection(idx, val) {
@@ -1136,14 +1226,15 @@
       }
 
       const labels = ['a', 'b', 'c', 'd'];
-      reviewRecords.push({
+      quizStates[currentIndex] = { type: 'tf', selections: tfSelections.slice(), isCorrect: allRight };
+      reviewRecords[currentIndex] = {
         question: q.question,
         userText: q.statements.map((st, i) => `${labels[i]}) ${tfSelections[i] ? 'Đúng' : 'Sai'}`).join(' • '),
         correctText: 'Đáp án: ' + q.statements.map((st, i) => `${labels[i]}) ${st.answer ? 'Đúng' : 'Sai'}`).join(' • '),
         explain: q.explain || '',
         isCorrect: allRight,
         questionObj: q
-      });
+      };
     }
 
     function checkFillQuestion() {
@@ -1181,14 +1272,15 @@
         fb.textContent = (isCorrect ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
       }
 
-      reviewRecords.push({
+      quizStates[currentIndex] = { type: 'fill', chosen: chosen.slice(), isCorrect };
+      reviewRecords[currentIndex] = {
         question: q.question,
         userText: chosen.map((v, i) => `(${i + 1}) ${v}`).join(', '),
         correctText: 'Đáp án: ' + q.answers.map((v, i) => `(${i + 1}) ${v}`).join(', '),
         explain: q.explain || '',
         isCorrect,
         questionObj: q
-      });
+      };
     }
 
     function checkOpenQuestion() {
@@ -1221,14 +1313,15 @@
         fb.textContent = `Đã ghi nhận (${matched}/${kws.length || 1} ý khớp từ khóa). ${q.sampleAnswer || q.explain || ''}`;
       }
 
-      reviewRecords.push({
+      quizStates[currentIndex] = { type: 'open', userText, matched, kwLen: kws.length || 1, isCorrect };
+      reviewRecords[currentIndex] = {
         question: q.question,
         userText,
         correctText: `Gợi ý: ${q.sampleAnswer || q.explain || ''}`,
         explain: q.explain || '',
         isCorrect,
         questionObj: q
-      });
+      };
     }
 
     function toggleSampleAnswer() {
@@ -1436,6 +1529,13 @@
       aiBox.textContent = 'Gợi ý: ' + (q.explain || q.sampleAnswer || 'Hãy đọc kĩ đề bài và loại trừ các phương án chưa chính xác.');
     }
 
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
     function nextQuestion() {
       if (currentIndex + 1 < currentQuestions.length) {
         currentIndex++;
@@ -1483,6 +1583,7 @@
       currentIndex = 0;
       score = 0;
       reviewRecords = [];
+      quizStates = [];
       showScreen('quiz-screen');
       renderQuestion();
     }
