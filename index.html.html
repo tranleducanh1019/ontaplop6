@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Ôn Tập Lớp 6 • Tết 2027 & Flappy Bird</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.theme-tet {
+      background: linear-gradient(180deg, #fff5f5 0%, #fffbeb 52%, #fef2f2 100%);
+      color: #1e293b;
+    }
+
+    body.theme-normal {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #f8fafc 100%);
+      color: #0f172a;
+    }
+
+    .card-panel {
+      position: relative;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(220, 38, 38, 0.16);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    body.theme-normal .card-panel {
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Hoa mai rơi xuyên suốt từ trên xuống dưới qua cả các khung */
+    #tet-petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    body.theme-normal #tet-petals,
+    body.theme-normal .tet-couplet {
+      display: none !important;
+    }
+
+    .mai-petal {
+      position: absolute;
+      top: -32px;
+      color: #eab308;
+      text-shadow: 0 1px 4px rgba(180, 83, 9, 0.25);
+      animation: petalFall linear infinite;
+      user-select: none;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translateY(-32px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(55vh) translateX(22px) rotate(180deg); }
+      100% { transform: translateY(112vh) translateX(-16px) rotate(360deg); }
+    }
+
+    .tet-couplet {
+      position: fixed;
+      top: 118px;
+      width: 48px;
+      padding: 14px 6px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+      color: #fde047;
+      border: 2px solid #facc15;
+      box-shadow: 0 10px 24px rgba(127, 29, 29, 0.25);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 3px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .tet-couplet.left { left: 10px; }
+    .tet-couplet.right { right: 10px; }
+
+    @media (max-width: 1180px) {
+      .tet-couplet { display: none; }
+    }
+
+    .option-btn.correct {
+      border-color: #16a34a !important;
+      background: #f0fdf4 !important;
+      color: #14532d !important;
+    }
+
+    .option-btn.wrong {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+      color: #7f1d1d !important;
+    }
+  </style>
+</head>
+<body class="theme-tet min-h-screen">
+  <!-- Lớp hoa mai rơi xuyên suốt -->
+  <div id="tet-petals" aria-hidden="true"></div>
+
+  <!-- Câu đối Tết 2 bên -->
+  <div class="tet-couplet left">TÂN XUÂN VẠN SỰ NHƯ Ý</div>
+  <div class="tet-couplet right">HỌC HÀNH ĐỖ ĐẠT THÀNH CÔNG</div>
+
+  <!-- Thanh tiêu đề trên cùng -->
+  <header class="sticky top-0 z-30 border-b border-red-200/70 bg-white/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo SVG sang trọng, không dùng emoji -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-900 via-red-700 to-amber-600 p-0.5 shadow-md ring-1 ring-amber-400/70 shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-gradient-to-b from-red-950 to-red-800 grid place-items-center">
+            <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Ôn Tập Lớp 6">
+              <path d="M24 6L28.5 15.2L38.6 16.6L31.3 23.7L33 33.8L24 29L15 33.8L16.7 23.7L9.4 16.6L19.5 15.2L24 6Z" stroke="#FDE047" stroke-width="2" fill="#FACC15" fill-opacity="0.16"/>
+              <path d="M12 37.5C16.5 35.2 20.5 35.2 24 37.5C27.5 35.2 31.5 35.2 36 37.5" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/>
+              <text x="24" y="27" text-anchor="middle" fill="#FEF9C3" font-family="Inter, sans-serif" font-size="13" font-weight="900">VI</text>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-red-900">
+            Ôn Tập Học Kì I – Lớp 6
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            Sử &amp; Địa • KHTN • Ngữ văn • Tổng hợp 3 môn • Flappy Bird
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="showScreen('home-screen')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+          Trang chủ
+        </button>
+        <button type="button" onclick="openManageScreen()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition">
+          Quản lí / Thêm câu
+        </button>
+        <button type="button" onclick="openGameModal()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow transition">
+          Flappy Bird
+        </button>
+        <button type="button" id="btn-sound-toggle" onclick="toggleSound()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition">
+          Tiếng: Bật
+        </button>
+        <button type="button" id="btn-theme-toggle" onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm transition">
+          Giao diện Tết
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-20 max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Dải chúc Xuân lấp chỗ trống, vẫn chừa khoảng cách trước khung chọn môn -->
+    <section id="tet-banner" class="rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-amber-50 px-5 py-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-wider font-extrabold text-amber-200">Chào Xuân 2027</div>
+        <div class="text-base sm:text-lg font-bold">Chúc các bạn lớp 6 ôn tập chắc kiến thức, làm bài đạt điểm cao!</div>
+      </div>
+      <div id="total-bank-badge" class="px-3.5 py-1.5 rounded-xl bg-black/20 text-amber-200 font-extrabold text-sm">
+        84 câu hỏi
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH CHÍNH -->
+    <section id="home-screen" class="card-panel p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">Chọn môn ôn tập</h2>
+          <p class="text-sm text-slate-600 mt-1">Bấm vào từng môn hoặc chọn <strong>Tất cả câu hỏi (3 môn)</strong> để luyện tổng hợp.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+            <input id="chk-shuffle-start" type="checkbox" checked class="rounded accent-red-600" />
+            Trộn câu khi bắt đầu
+          </label>
+        </div>
+      </div>
+
+      <div id="subject-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <!-- Mục Tất cả câu hỏi (3 môn) -->
+      <div class="pt-1">
+        <button type="button" onclick="startQuiz('all')" class="w-full text-left p-5 rounded-2xl border-2 border-red-300 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 hover:border-red-500 transition shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold">
+              TỔNG HỢP 3 MÔN
+            </div>
+            <div class="text-xl font-black text-slate-900">Tất cả câu hỏi (3 môn)</div>
+            <div class="text-sm text-slate-600">Luyện tập toàn bộ ngân hàng câu hỏi Lịch sử &amp; Địa lí, KHTN và Ngữ văn.</div>
+          </div>
+          <div class="text-right">
+            <div id="all-count-label" class="text-2xl font-black text-red-700">84 câu</div>
+            <div class="text-xs font-bold text-red-600">Bắt đầu ngay →</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH LÀM BÀI -->
+    <section id="quiz-screen" class="card-panel p-4 sm:p-5 space-y-3 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="quiz-subject-badge" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-xs"></span>
+          <span id="quiz-counter" class="text-xs sm:text-sm font-bold text-slate-700"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="score-live" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs"></span>
+          <button type="button" onclick="shuffleRemainingQuestions()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition">
+            Đổi thứ tự câu
+          </button>
+          <button type="button" onclick="showScreen('home-screen')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Thoát
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="question-text" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></div>
+
+      <div id="options-container" class="space-y-2"></div>
+
+      <!-- Khung điền từ (5 chỗ trống) -->
+      <div id="fill-container" class="hidden space-y-3"></div>
+
+      <!-- Khung trả lời ngắn / tự luận -->
+      <div id="open-answer-container" class="hidden space-y-2.5">
+        <div id="reading-passage-box" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-slate-800 text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+        <textarea id="open-answer-input" rows="4" placeholder="Nhập câu trả lời của bạn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:border-red-500"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-submit-open" type="button" onclick="checkOpenQuestion()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow transition">
+            Nộp câu trả lời
+          </button>
+          <button id="btn-ai-review" type="button" onclick="aiReviewOpenAnswer()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+            AI nhận xét đáp án
+          </button>
+          <button type="button" onclick="toggleSampleAnswer()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+            Xem đáp án gợi ý
+          </button>
+        </div>
+        <div id="sample-answer-box" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm font-medium leading-relaxed"></div>
+      </div>
+
+      <div id="tf-submit-wrap" class="hidden pt-0.5">
+        <button id="btn-check-tf" type="button" onclick="checkTfQuestion()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow transition">
+          Kiểm tra Đúng / Sai
+        </button>
+      </div>
+
+      <div id="ai-helper-box" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-medium leading-snug"></div>
+      <div id="feedback-box" class="hidden px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold leading-snug"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="showAiHint()" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm transition">
+          AI gợi ý
+        </button>
+        <button id="btn-next" type="button" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+          Câu tiếp theo →
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <section id="result-screen" class="card-panel p-6 sm:p-8 space-y-6 hidden">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold tracking-wide uppercase">
+          Kết quả ôn tập
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Hoàn thành bài ôn tập</h2>
+        <p id="result-summary" class="text-base font-bold text-red-700"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-retry-wrong" type="button" onclick="retryWrongQuestions()" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">
+          Làm lại câu sai
+        </button>
+        <button type="button" onclick="startQuiz(currentSubject)" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">
+          Làm lại từ đầu
+        </button>
+        <button type="button" onclick="showScreen('home-screen')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+          Chọn môn khác
+        </button>
+      </div>
+
+      <div id="review-list" class="space-y-3"></div>
+    </section>
+
+    <!-- MÀN HÌNH QUẢN LÍ / TỰ THÊM CÂU -->
+    <section id="manage-screen" class="card-panel p-6 sm:p-8 space-y-6 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">Quản lí &amp; Thêm câu hỏi</h2>
+          <p class="text-sm text-slate-600">Câu tự thêm được lưu tự động trên trình duyệt của bạn.</p>
+        </div>
+        <button type="button" onclick="resetBankConfirm()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm transition">
+          Khôi phục mặc định (89 câu)
+        </button>
+      </div>
+
+      <form onsubmit="addCustomQuestion(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Môn học</label>
+          <select id="new-q-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+            <option value="history">Lịch sử &amp; Địa lí</option>
+            <option value="science">Khoa học tự nhiên</option>
+            <option value="literature">Ngữ văn</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Đáp án đúng (0=A, 1=B, 2=C, 3=D)</label>
+          <select id="new-q-answer" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung câu hỏi</label>
+          <input id="new-q-text" required type="text" placeholder="Nhập câu hỏi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        </div>
+        <input id="new-q-opt0" required type="text" placeholder="Đáp án A" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        <input id="new-q-opt1" required type="text" placeholder="Đáp án B" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        <input id="new-q-opt2" required type="text" placeholder="Đáp án C" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        <input id="new-q-opt3" required type="text" placeholder="Đáp án D" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        <div class="sm:col-span-2">
+          <input id="new-q-explain" type="text" placeholder="Giải thích ngắn (tùy chọn)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">
+            + Thêm câu hỏi
+          </button>
+        </div>
+      </form>
+
+      <div id="manage-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+    </section>
+  </main>
+
+  <!-- Plugin Trợ lý AI nổi góc phải dưới -->
+  <button type="button" onclick="toggleAiPlugin()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white font-extrabold text-sm shadow-xl border border-white/30 transition">
+    Trợ lý AI
+  </button>
+
+  <div id="ai-plugin-panel" class="fixed bottom-20 right-5 z-40 w-[min(92vw,380px)] bg-white rounded-3xl border border-indigo-200 shadow-2xl hidden flex-col overflow-hidden">
+    <div class="px-4 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white flex items-center justify-between">
+      <div>
+        <div class="text-sm font-black">Plugin Trợ lý Gemini</div>
+        <div class="text-[11px] text-indigo-100">Hỏi đáp • Giải thích • Chấm tự luận</div>
+      </div>
+      <button type="button" onclick="toggleAiPlugin()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">
+        Đóng
+      </button>
+    </div>
+
+    <div class="p-3 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+      <input id="gemini-api-key-input" type="password" placeholder="Dán Gemini API Key..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
+      <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+        Lưu
+      </button>
+      <button type="button" onclick="testGeminiApiKey()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+        Test
+      </button>
+    </div>
+
+    <div id="ai-plugin-messages" class="p-3.5 space-y-2.5 max-h-72 overflow-y-auto text-xs sm:text-sm bg-white">
+      <div class="p-3 rounded-2xl bg-indigo-50 text-indigo-950 font-medium">
+        Xin chào! Bạn có thể hỏi mình bất kì câu nào trong đề cương Lớp 6, hoặc bấm <strong>Hỏi câu hiện tại</strong>.
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-slate-100 bg-slate-50 space-y-2">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="askPluginCurrentQuestion()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+          Hỏi câu hiện tại
+        </button>
+        <span id="gemini-key-status" class="text-[11px] text-slate-500 font-semibold">Chế độ: Offline / Keyword</span>
+      </div>
+      <form onsubmit="sendPluginChat(event)" class="flex items-center gap-2">
+        <input id="ai-plugin-input" type="text" placeholder="Nhập câu hỏi..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold">
+          Gửi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FLAPPY BIRD -->
+  <div id="game-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Giải lao Flappy Bird</h3>
+          <p class="text-xs text-slate-500">Nhấn Space / Click / Chạm để bay</p>
+        </div>
+        <button type="button" onclick="closeGameModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm">
+          Đóng
+        </button>
+      </div>
+      <canvas id="flappy-canvas" width="380" height="440" class="w-full rounded-2xl bg-sky-200 border border-slate-300"></canvas>
+      <div class="flex items-center justify-between">
+        <div id="flappy-score" class="font-extrabold text-slate-800">Điểm: 0 • Kỷ lục: 0</div>
+        <button type="button" onclick="startFlappyGame()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+          Chơi lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lop6_quiz_bank_v6';
+    const SUBJECTS = [
+      { id: 'history', name: 'Lịch sử & Địa lí', code: 'SỬ - ĐỊA', desc: 'Trắc nghiệm & Đúng/Sai theo đề cương học kì I' },
+      { id: 'science', name: 'Khoa học tự nhiên', code: 'KHTN', desc: 'Đo lường, nhiệt độ, lực và biến đổi' },
+      { id: 'literature', name: 'Ngữ văn', code: 'NGỮ VĂN', desc: 'Biện pháp tu từ, cụm từ và đọc hiểu' }
+    ];
+
+    function buildDefaultQuestions() {
+      const list = [];
+
+      // LỊCH SỬ & ĐỊA LÍ (48 câu: 40 trắc nghiệm + 4 Đúng/Sai + 1 điền từ + 2 trả lời ngắn + 2 tự luận)
+      const histMcq = [
+        ['Dấu tích của Người tối cổ ở Việt Nam được tìm thấy ở khu vực nào?', ['Lạng Sơn, Thanh Hóa', 'Đồng bằng sông Hồng', 'Hòa Bình, Lai Châu', 'Quảng Nam, Quảng Ngãi'], 0, 'Theo đề cương: Lạng Sơn, Thanh Hóa (Thẩm Khuyên, Thẩm Hai ở Lạng Sơn; núi Đọ ở Thanh Hóa).'],
+        ['Tại Thẩm Khuyên, Thẩm Hai (Việt Nam), các nhà khảo cổ đã phát hiện dấu tích của Người tối cổ là gì?', ['Di chỉ đồ sắt', 'Di cốt hóa thạch', 'Di chỉ đồ đá', 'Di chỉ đồ đồng'], 1, 'Theo đề cương: tại Thẩm Khuyên, Thẩm Hai phát hiện di cốt hóa thạch của Người tối cổ.'],
+        ['Tại Xuân Lộc (Đồng Nai), các nhà khảo cổ đã phát hiện dấu tích của Người tối cổ là gì?', ['Răng hóa thạch', 'Công cụ bằng đá ghè đẽo thô sơ', 'Di chỉ đồ sắt', 'Di chỉ đồ đồng'], 1, 'Theo đề cương: Xuân Lộc (Đồng Nai) có công cụ bằng đá ghè đẽo thô sơ.'],
+        ['Phát minh quan trọng nhất của Người tối cổ là gì?', ['Chế tác công cụ lao động', 'Biết chế tác đồ gỗ', 'Chế tác đồ gốm', 'Biết cách tạo ra lửa'], 3, 'Theo kiến thức chuẩn: biết cách tạo ra lửa là phát minh quan trọng nhất của Người tối cổ.'],
+        ['Phát hiện ở địa điểm nào trên thế giới dẫn tới quan điểm nơi đây là một trong những "cái nôi" của loài người?', ['Tây Á', 'Bắc Phi', 'Nam Mĩ', 'Đông Phi'], 3, 'Theo đề cương: Đông Phi là một trong những "cái nôi" của loài người.'],
+        ['Xã hội nguyên thủy phát triển qua hai giai đoạn nào?', ['Vượn người và Người tối cổ', 'Người tối cổ và Người tinh khôn', 'Bầy người nguyên thủy và công xã thị tộc', 'Bầy người nguyên thủy và công xã nông thôn'], 2, 'Theo đề cương: bầy người nguyên thủy và công xã thị tộc.'],
+        ['Người tối cổ sống chủ yếu ở đâu?', ['Trong các hang động, mái đá', 'Trong nhà sàn', 'Trong các ngôi nhà xây bằng gạch', 'Trong nhà thuyền trên sông nước'], 0, 'Theo đề cương: trong các hang động, mái đá.'],
+        ['Kim loại đầu tiên mà người Tây Á và Ai Cập phát hiện ra là gì?', ['Đồng thau', 'Đồng đỏ', 'Sắt', 'Nhôm'], 1, 'Theo đề cương: đồng đỏ là kim loại đầu tiên.'],
+        ['Việc con người sử dụng công cụ bằng kim khí mang lại kết quả gì lớn nhất?', ['Khai khẩn được đất hoang', 'Đưa năng suất lao động tăng lên', 'Sản xuất đủ nuôi sống xã hội', 'Tạo ra sản phẩm thừa làm biến đổi xã hội'], 3, 'Theo đề cương: tạo ra sản phẩm thừa làm biến đổi xã hội.'],
+        ['Công trình kiến trúc nổi tiếng nhất của người Ai Cập cổ đại là gì?', ['Vườn treo Babylon', 'Đền thờ các vị thần', 'Các Kim tự tháp', 'Các khu phố cổ'], 2, 'Theo đề cương: các Kim tự tháp.'],
+        ['Đâu là kì quan duy nhất của thế giới cổ đại còn tồn tại đến ngày nay?', ['Vườn treo Babylon', 'Bộ luật Hammurabi', 'Kim tự tháp Giza', 'Kiến trúc tháp đền Ziggurat'], 2, 'Theo đề cương: Kim tự tháp Giza.'],
+        ['Đặc điểm nổi bật về điều kiện tự nhiên của Ai Cập và Lưỡng Hà cổ đại là gì?', ['Nằm ở lưu vực các dòng sông lớn', 'Có khí hậu nhiệt đới ẩm gió mùa', 'Nằm ở gần biển, có nhiều vũng vịnh', 'Đất đai cằn cỗi, khô hạn'], 0, 'Theo đề cương: nằm ở lưu vực các dòng sông lớn.'],
+        ['Người Ai Cập được cho là giỏi về hình học vì lí do gì?', ['Nhờ việc quan sát thiên văn', 'Việc xây dựng kim tự tháp', 'Phải đo đạc ruộng đất hàng năm', 'Có nhiều nhà toán học giỏi'], 2, 'Theo đề cương: phải đo đạc ruộng đất hàng năm.'],
+        ['Tại sao nhà nước ở Ai Cập và Lưỡng Hà được cho là thường ra đời sớm?', ['Do nhu cầu sản xuất nông nghiệp và làm thủy lợi', 'Do nhu cầu sinh sống và phát triển thương nghiệp', 'Do nhu cầu phát triển kinh tế và nâng cao đời sống', 'Do điều kiện tự nhiên thuận lợi, khí hậu ôn hòa'], 0, 'Theo đề cương: do nhu cầu sản xuất nông nghiệp và làm thủy lợi.'],
+        ['Chữ viết của người Lưỡng Hà là chữ gì?', ['Chữ tượng hình', 'Hình nêm', 'San-xkrít', 'Triện'], 1, 'Theo đề cương: chữ hình nêm.'],
+        ['Điều kiện tự nhiên của Ai Cập, Lưỡng Hà tạo điều kiện thuận lợi cho hoạt động kinh tế nào sớm phát triển?', ['Nông nghiệp', 'Thương mại', 'Thủ công nghiệp', 'Thủ công nghiệp và thương mại'], 0, 'Theo đề cương: nông nghiệp.'],
+        ['Công cụ lao động bằng kim loại đã giúp con người thời nguyên thủy như thế nào?', ['Thu hẹp diện tích đất trồng trọt để xây dựng nhà ở', 'Sống quây quần và gắn bó chặt chẽ hơn với nhau', 'Đủ sức chống lại các cuộc xung đột từ bên ngoài', 'Tăng năng suất lao động, tạo ra sản phẩm dư thừa'], 3, 'Theo đề cương: tăng năng suất lao động, tạo ra sản phẩm dư thừa.'],
+        ['Công trình nổi tiếng của cư dân Lưỡng Hà là gì?', ['Kim tự tháp Kê-ốp', 'Vườn treo Ba-bi-lon', 'Đấu trường Cô-li-dê', 'Vạn Lí Trường Thành'], 1, 'Theo đề cương: Vườn treo Ba-bi-lon.'],
+        ['Các con sông có tác động đến sự hình thành nền văn minh Ai Cập và Lưỡng Hà cổ đại là gì?', ['Sông Ti-gơ-rơ và sông Ơ-phơ-rát', 'Sông Ấn và sông Hằng', 'Hoàng Hà và Trường Giang', 'Sông Nin, sông Ti-gơ-rơ và sông Ơ-phơ-rát'], 3, 'Theo đề cương: sông Nin, sông Ti-gơ-rơ và sông Ơ-phơ-rát.'],
+        ['Cư dân Ai Cập cổ đại thường viết chữ lên đâu?', ['Tấm đất sét', 'Mai rùa', 'Thẻ tre', 'Giấy pa-pi-rút'], 3, 'Theo đề cương: giấy pa-pi-rút.']
+      ];
+
+      histMcq.forEach((item, i) => {
+        list.push({
+          id: `hist_mcq_${i + 1}`,
+          subject: 'history',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
+      // 20 câu trắc nghiệm Địa lí (từ hình đề trang 5 và trang 6)
+      const geoMcq = [
+        ['Trái Đất được cấu tạo gồm mấy lớp chính?', ['2 lớp', '3 lớp', '4 lớp', '5 lớp'], 1, 'Trái Đất được cấu tạo gồm 3 lớp chính: vỏ Trái Đất, lớp man-ti và nhân Trái Đất.'],
+        ['Thứ tự các lớp cấu tạo của Trái Đất từ ngoài vào trong là gì?', ['Nhân Trái Đất – lớp man-ti – vỏ Trái Đất', 'Vỏ Trái Đất – nhân Trái Đất – lớp man-ti', 'Vỏ Trái Đất – lớp man-ti – nhân Trái Đất', 'Lớp man-ti – vỏ Trái Đất – nhân Trái Đất'], 2, 'Từ ngoài vào trong gồm: vỏ Trái Đất, lớp man-ti và nhân Trái Đất.'],
+        ['Khi các địa mảng xô vào nhau, các lớp đất đá bị dồn ép, uốn lên tạo thành dạng địa hình nào?', ['Đồng bằng', 'Núi', 'Thung lũng', 'Bồn địa'], 1, 'Các lớp đất đá bị dồn ép, uốn lên sẽ tạo thành núi.'],
+        ['Ở những vùng núi già, quá trình nào diễn ra mạnh hơn?', ['Quá trình nội sinh', 'Quá trình ngoại sinh', 'Động đất', 'Núi lửa'], 1, 'Ở những vùng núi già, quá trình ngoại sinh (bào mòn, phong hóa) diễn ra mạnh hơn.'],
+        ['Khi núi lửa hoạt động, vật chất nào từ trong lòng Trái Đất phun trào lên bề mặt?', ['Mác-ma', 'Nước ngầm', 'Đất phù sa', 'Cát và sỏi'], 0, 'Vật chất phun trào từ núi lửa là mác-ma nóng chảy.'],
+        ['Động đất là hiện tượng rung chuyển đột ngột, mạnh mẽ của bộ phận nào?', ['Lớp khí quyển', 'Lớp man-ti', 'Nhân Trái Đất', 'Vỏ Trái Đất'], 3, 'Động đất là sự rung chuyển đột ngột, mạnh mẽ của vỏ Trái Đất.'],
+        ['Khối khí nóng hình thành ở vùng nào?', ['Vĩ độ cao, ven biển', 'Vĩ độ thấp, có nhiệt độ thấp', 'Vĩ độ thấp, trong đất liền', 'Vĩ độ thấp, có nhiệt độ cao'], 3, 'Khối khí nóng hình thành ở vùng vĩ độ thấp, có nhiệt độ tương đối cao.'],
+        ['Khối khí lạnh hình thành ở vùng nào?', ['Vĩ độ cao, có nhiệt độ thấp', 'Vĩ độ thấp, có nhiệt độ thấp', 'Vĩ độ thấp, trong đất liền', 'Vĩ độ cao, ven biển'], 0, 'Khối khí lạnh hình thành ở vùng vĩ độ cao, có nhiệt độ tương đối thấp.'],
+        ['Khối khí lục địa hình thành trên vùng nào và có tính chất gì?', ['Ven biển, tính chất ẩm', 'Ven biển, tính chất khô', 'Đất liền, tính chất ẩm', 'Đất liền, tính chất khô'], 3, 'Khối khí lục địa hình thành trên đất liền, có tính chất tương đối khô.'],
+        ['Khối khí đại dương hình thành trên vùng nào và có tính chất gì?', ['Đất liền, tính chất ẩm ướt', 'Biển và đại dương, tính chất khô', 'Đất liền, tính chất khô nóng', 'Biển và đại dương, tính chất ẩm'], 3, 'Khối khí đại dương hình thành trên biển và đại dương, có tính chất ẩm.'],
+        ['Phạm vi hoạt động của gió Mậu dịch là từ đâu đến đâu?', ['Áp cao cực về áp thấp ôn đới', 'Áp cao cận chí tuyến về áp thấp xích đạo', 'Áp cao chí tuyến về áp thấp ôn đới', 'Áp cao cực về áp thấp xích đạo'], 1, 'Gió Mậu dịch thổi từ đai áp cao cận chí tuyến về đai áp thấp xích đạo.'],
+        ['Phạm vi hoạt động của gió Tây ôn đới là từ đâu đến đâu?', ['Áp cao cực về áp thấp ôn đới', 'Áp cao cận chí tuyến về áp thấp xích đạo', 'Áp cao cận chí tuyến về áp thấp ôn đới', 'Áp cao cực về áp thấp xích đạo'], 2, 'Gió Tây ôn đới thổi từ đai áp cao cận chí tuyến về đai áp thấp ôn đới.'],
+        ['Gió Mậu dịch ở bán cầu Bắc thổi theo hướng nào?', ['Đông Nam', 'Đông Bắc', 'Tây Nam', 'Tây Bắc'], 1, 'Ở bán cầu Bắc, gió Mậu dịch thổi theo hướng Đông Bắc.'],
+        ['Gió Đông cực ở bán cầu Nam thổi theo hướng nào?', ['Đông Nam', 'Đông Bắc', 'Tây Nam', 'Tây Bắc'], 0, 'Ở bán cầu Nam, gió Đông cực thổi theo hướng Đông Nam.'],
+        ['Từ xích đạo về cực, nhiệt độ không khí trên bề mặt Trái Đất thường có xu hướng như thế nào?', ['Tăng dần', 'Không đổi', 'Giảm dần', 'Ít biến động'], 2, 'Nhiệt độ không khí giảm dần từ xích đạo về phía hai cực.'],
+        ['Nguồn cung cấp ánh sáng và nhiệt cho Trái Đất chủ yếu từ đâu?', ['Con người đốt nóng', 'Bức xạ Mặt Trời', 'Hoạt động công nghiệp', 'Năng lượng địa nhiệt'], 1, 'Bức xạ Mặt Trời là nguồn cung cấp ánh sáng và nhiệt chủ yếu cho Trái Đất.'],
+        ['Dụng cụ dùng để đo mưa là gì?', ['Ẩm kế', 'Khí áp kế', 'Nhiệt kế', 'Vũ kế'], 3, 'Vũ kế (thùng đo mưa) là dụng cụ chuyên dùng để đo lượng mưa.'],
+        ['Nước trên Trái Đất tập trung chủ yếu ở đâu?', ['Sông và hồ', 'Biển và đại dương', 'Khí quyển', 'Các tầng nước ngầm'], 1, 'Nước trên Trái Đất tập trung chủ yếu ở biển và đại dương.'],
+        ['Nước biển và đại dương chiếm bao nhiêu phần trăm tổng lượng nước trên Trái Đất?', ['97,5%', '92,5%', '75,0%', '70,09%'], 0, 'Nước biển và đại dương chiếm khoảng 97,5% tổng lượng nước trên Trái Đất.'],
+        ['Trong vòng tuần hoàn lớn của nước, hơi nước trong khí quyển ngưng tụ tạo thành gì?', ['Nước ngầm', 'Dòng chảy mặt', 'Dòng chảy ngầm', 'Mây'], 3, 'Hơi nước bay lên gặp lạnh sẽ ngưng tụ tạo thành mây.']
+      ];
+
+      geoMcq.forEach((item, i) => {
+        list.push({
+          id: `geo_mcq_${i + 1}`,
+          subject: 'history',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
+      // 4 câu Đúng/Sai (Lịch sử & Địa lí)
+      const histTf = [
+        {
+          question: 'Xác định tính Đúng hoặc Sai của các mệnh đề về cư dân Xu-me ở Lưỡng Hà cổ đại:',
+          statements: [
+            { text: 'Khoảng nửa sau thiên niên kỉ IV trước Công nguyên, người Xu-me đã thiên di đến lưu vực Lưỡng Hà và từng bước chuyển từ lối sống du mục sang hoạt động kinh tế nông nghiệp.', answer: true },
+            { text: 'Người Xu-me xây dựng các công trình thủy lợi nhằm phục vụ hoạt động tưới tiêu, góp phần tạo điều kiện thuận lợi cho sản xuất nông nghiệp ở Lưỡng Hà.', answer: false },
+            { text: 'Những quốc gia tối cổ của người Xu-me xuất hiện vào khoảng nửa sau thiên niên kỉ III trước Công nguyên, tiêu biểu là Eridu, Lagas, Ua, Umma và Uru.', answer: true },
+            { text: 'Nubanda là tên gọi những viên quan chuyên trách công tác thủy lợi trong mỗi quốc gia của người Xu-me.', answer: true }
+          ],
+          explain: 'Đáp án đúng là: a) Đúng, b) Sai, c) Đúng, d) Đúng.'
+        },
+        {
+          question: 'Xác định tính Đúng hoặc Sai về đặc điểm lớp vỏ khí:',
+          statements: [
+            { text: 'Tầng đối lưu có không khí rất loãng.', answer: false },
+            { text: 'Tầng đối lưu có độ cao khoảng 16 kilômét ở xích đạo.', answer: true },
+            { text: 'Tầng bình lưu có không khí chuyển động theo chiều ngang.', answer: true },
+            { text: 'Tầng bình lưu là nơi xảy ra rất nhiều hiện tượng khí tượng.', answer: false }
+          ],
+          explain: 'Tầng đối lưu tập trung khoảng 80% không khí và là nơi xảy ra hầu hết các hiện tượng khí tượng.'
+        },
+        {
+          question: 'Xác định tính Đúng hoặc Sai về các dạng địa hình chính trên Trái Đất:',
+          statements: [
+            { text: 'Núi có độ cao trên 500 mét so với mực nước biển.', answer: true },
+            { text: 'Cao nguyên là dạng địa hình có sườn thoải.', answer: false },
+            { text: 'Một vùng đất nhô cao 150 mét so với vùng đất xung quanh và có đỉnh tròn là đồi.', answer: true },
+            { text: 'Đồng bằng và cao nguyên đều có bề mặt khá bằng phẳng nhưng khác nhau về độ cao và độ dốc.', answer: true }
+          ],
+          explain: 'Cao nguyên có bề mặt khá bằng phẳng hoặc gợn sóng nhưng sườn thường dốc.'
+        },
+        {
+          question: 'Xác định tính Đúng hoặc Sai về đặc điểm của quá trình nội sinh và quá trình ngoại sinh trên Trái Đất:',
+          statements: [
+            { text: 'Quá trình nội sinh xảy ra trong lòng Trái Đất.', answer: true },
+            { text: 'Nguồn năng lượng chủ yếu gây ra quá trình ngoại sinh là bức xạ Mặt Trời.', answer: true },
+            { text: 'Hiện tượng các lớp đất đá bị nén ép và uốn nếp là kết quả của quá trình ngoại sinh.', answer: false },
+            { text: 'Nội sinh làm địa hình thêm gồ ghề còn ngoại sinh có xu hướng san bằng địa hình.', answer: true }
+          ],
+          explain: 'Hiện tượng các lớp đất đá bị nén ép và uốn nếp là kết quả của quá trình nội sinh.'
+        }
+      ];
+
+      histTf.forEach((tf, i) => {
+        list.push({
+          id: `hist_tf_${i + 1}`,
+          subject: 'history',
+          type: 'tf',
+          question: tf.question,
+          statements: tf.statements,
+          explain: tf.explain
+        });
+      });
+
+      // Dạng điền từ (từ ảnh tư liệu Lịch sử trang 4)
+      list.push({
+        id: 'hist_fill_1',
+        subject: 'history',
+        type: 'fill',
+        question: 'Hãy điền từ hoặc cụm từ thích hợp vào các chỗ trống từ (1) đến (5) để hoàn thành đoạn tư liệu sau về sự chuyển biến và phân hóa của xã hội nguyên thủy:',
+        wordBank: ['lệ thuộc', 'người nghèo', 'chiếm hữu', 'năng suất', 'của cải', 'phụ hệ'],
+        passage: '“Sự phát triển của nền sản xuất có thể theo từng gia đình (1), do khả năng lao động của các gia đình khác nhau làm cho (2) tích lũy ngày càng nhiều trong tay một số cá nhân hay gia đình, thường là các gia đình tộc trưởng, tù trưởng hay các bộ lão, thủ lĩnh quân sự. Mặt khác, những người này lợi dụng chức phận để chiếm một phần sản phẩm xã hội chỉ cho các công việc chung. Đồng thời, họ cũng tự cho phép mình được "lĩnh" một khẩu phần nhiều hơn những người khác. Chẳng bao lâu họ trở nên giàu hơn mọi người. Dần dần, xã hội thị tộc đã bị phân hóa thành kẻ giàu (3). Những người giàu có khi hợp thành tầng lớp quý tộc (4) nhiều ruộng đất, của cải,... còn những kẻ nghèo khó gồm đông đảo các thành viên của thị tộc, bộ lạc thì bị mất dần của cải và tư liệu sản xuất, cuối cùng bị rơi vào tình trạng bị (5) tầng lớp trên và bị tầng lớp này áp bức bóc lột không khác gì nô lệ.” (Lương Ninh - Chủ biên, Lịch sử thế giới cổ đại, Nhà xuất bản Giáo dục, Hà Nội, 2005, trang 30).',
+        answers: ['phụ hệ', 'của cải', 'người nghèo', 'chiếm hữu', 'lệ thuộc'],
+        explain: 'Thứ tự điền đúng là: (1) phụ hệ, (2) của cải, (3) người nghèo, (4) chiếm hữu, (5) lệ thuộc.'
+      });
+
+      // Dạng trả lời ngắn (Câu 24 & 25)
+      list.push({
+        id: 'hist_short_24',
+        subject: 'history',
+        type: 'short',
+        question: 'Câu 24 (Dạng câu hỏi trả lời ngắn): Cho bảng số liệu nhiệt độ không khí một số thời điểm trong ngày của tháng 11 tại Thành phố Hà Nội. Tính nhiệt độ trung bình ngày và biên độ nhiệt (làm tròn lấy số nguyên).',
+        passage: '<div class="overflow-x-auto"><table class="w-full border-collapse text-xs sm:text-sm text-center bg-white"><thead><tr class="bg-amber-100 text-amber-950"><th class="border border-amber-300 px-3 py-1.5">Thời điểm</th><th class="border border-amber-300 px-3 py-1.5">1 giờ</th><th class="border border-amber-300 px-3 py-1.5">7 giờ</th><th class="border border-amber-300 px-3 py-1.5">13 giờ</th><th class="border border-amber-300 px-3 py-1.5">19 giờ</th></tr></thead><tbody><tr><td class="border border-slate-300 px-3 py-1.5 font-bold bg-slate-50">Nhiệt độ (°C)</td><td class="border border-slate-300 px-3 py-1.5">14</td><td class="border border-slate-300 px-3 py-1.5">12</td><td class="border border-slate-300 px-3 py-1.5">24</td><td class="border border-slate-300 px-3 py-1.5">18</td></tr></tbody></table></div>',
+        keywords: ['17', '12'],
+        sampleAnswer: 'Nhiệt độ trung bình ngày là: (14 + 12 + 24 + 18) : 4 = 17°C. Biên độ nhiệt (sự chênh lệch nhiệt độ cao nhất và thấp nhất) là: 24 - 12 = 12°C.',
+        explain: 'Nhiệt độ trung bình ngày = 17°C; Biên độ nhiệt = 12°C.'
+      });
+
+      list.push({
+        id: 'hist_short_25',
+        subject: 'history',
+        type: 'short',
+        question: 'Câu 25 (Dạng câu hỏi trả lời ngắn): Dựa vào bảng số liệu nhiệt độ trung bình tháng và lượng mưa các tháng tại Lai Châu năm 2021, tính biên độ nhiệt năm và tổng lượng mưa (làm tròn đến một chữ số thập phân).',
+        passage: '<div class="overflow-x-auto"><table class="w-full border-collapse text-[11px] sm:text-xs text-center bg-white"><thead><tr class="bg-amber-100 text-amber-950"><th class="border border-amber-300 px-1.5 py-1">Tháng</th><th class="border border-amber-300 px-1.5 py-1">1</th><th class="border border-amber-300 px-1.5 py-1">2</th><th class="border border-amber-300 px-1.5 py-1">3</th><th class="border border-amber-300 px-1.5 py-1">4</th><th class="border border-amber-300 px-1.5 py-1">5</th><th class="border border-amber-300 px-1.5 py-1">6</th><th class="border border-amber-300 px-1.5 py-1">7</th><th class="border border-amber-300 px-1.5 py-1">8</th><th class="border border-amber-300 px-1.5 py-1">9</th><th class="border border-amber-300 px-1.5 py-1">10</th><th class="border border-amber-300 px-1.5 py-1">11</th><th class="border border-amber-300 px-1.5 py-1">12</th></tr></thead><tbody><tr><td class="border border-slate-300 px-1.5 py-1 font-bold bg-slate-50">Nhiệt độ (°C)</td><td class="border border-slate-300 px-1.5 py-1">12,6</td><td class="border border-slate-300 px-1.5 py-1">17,0</td><td class="border border-slate-300 px-1.5 py-1">20,2</td><td class="border border-slate-300 px-1.5 py-1">21,8</td><td class="border border-slate-300 px-1.5 py-1">24,5</td><td class="border border-slate-300 px-1.5 py-1">24,1</td><td class="border border-slate-300 px-1.5 py-1">23,9</td><td class="border border-slate-300 px-1.5 py-1">24,0</td><td class="border border-slate-300 px-1.5 py-1">23,3</td><td class="border border-slate-300 px-1.5 py-1">20,4</td><td class="border border-slate-300 px-1.5 py-1">17,0</td><td class="border border-slate-300 px-1.5 py-1">14,2</td></tr><tr><td class="border border-slate-300 px-1.5 py-1 font-bold bg-slate-50">Lượng mưa (mm)</td><td class="border border-slate-300 px-1.5 py-1">26,4</td><td class="border border-slate-300 px-1.5 py-1">123,9</td><td class="border border-slate-300 px-1.5 py-1">64,4</td><td class="border border-slate-300 px-1.5 py-1">317,1</td><td class="border border-slate-300 px-1.5 py-1">253,8</td><td class="border border-slate-300 px-1.5 py-1">320,6</td><td class="border border-slate-300 px-1.5 py-1">353,5</td><td class="border border-slate-300 px-1.5 py-1">463,6</td><td class="border border-slate-300 px-1.5 py-1">136,5</td><td class="border border-slate-300 px-1.5 py-1">138,4</td><td class="border border-slate-300 px-1.5 py-1">188,8</td><td class="border border-slate-300 px-1.5 py-1">70,1</td></tr></tbody></table></div><div class="text-[11px] italic text-slate-600 text-right mt-1">(Nguồn: Tổng cục Thống kê, Niên giám thống kê 2021, trang 51 và 56)</div>',
+        keywords: ['11,9', '2457,1'],
+        sampleAnswer: 'Biên độ nhiệt năm là: 24,5 - 12,6 = 11,9°C. Tổng lượng mưa là: 26,4 + 123,9 + 64,4 + 317,1 + 253,8 + 320,6 + 353,5 + 463,6 + 136,5 + 138,4 + 188,8 + 70,1 = 2457,1 milimét.',
+        explain: 'Biên độ nhiệt năm = 11,9°C; Tổng lượng mưa = 2457,1 milimét.'
+      });
+
+      // Dạng tự luận & đọc tư liệu
+      list.push({
+        id: 'hist_essay_1',
+        subject: 'history',
+        type: 'essay',
+        question: 'Đọc tư liệu và Tự luận: Từ đoạn tư liệu về sự chuyển biến và phân hóa của xã hội nguyên thủy, em hãy cho biết những biểu hiện nào cho thấy xã hội nguyên thủy đã có sự phân hóa thành người giàu và người nghèo?',
+        passage: '“Sự phát triển của nền sản xuất có thể theo từng gia đình phụ hệ, do khả năng lao động của các gia đình khác nhau làm cho của cải tích lũy ngày càng nhiều trong tay một số cá nhân hay gia đình, thường là các gia đình tộc trưởng, tù trưởng hay các bộ lão, thủ lĩnh quân sự. Mặt khác, những người này lợi dụng chức phận để chiếm một phần sản phẩm xã hội chỉ cho các công việc chung. Đồng thời, họ cũng tự cho phép mình được "lĩnh" một khẩu phần nhiều hơn những người khác. Chẳng bao lâu họ trở nên giàu hơn mọi người. Dần dần, xã hội thị tộc đã bị phân hóa thành kẻ giàu người nghèo. Những người giàu có khi hợp thành tầng lớp quý tộc chiếm hữu nhiều ruộng đất, của cải,... còn những kẻ nghèo khó gồm đông đảo các thành viên của thị tộc, bộ lạc thì bị mất dần của cải và tư liệu sản xuất, cuối cùng bị rơi vào tình trạng bị lệ thuộc tầng lớp trên và bị tầng lớp này áp bức bóc lột không khác gì nô lệ.” (Lương Ninh - Chủ biên, Lịch sử thế giới cổ đại, Nhà xuất bản Giáo dục, Hà Nội, 2005, trang 30).',
+        keywords: ['tích lũy', 'của cải', 'quý tộc', 'ruộng đất', 'bóc lột', 'nô lệ', 'lệ thuộc'],
+        sampleAnswer: 'Những biểu hiện cho thấy xã hội nguyên thủy đã có sự phân hóa thành người giàu và người nghèo là: Một số gia đình (tộc trưởng, tù trưởng, bộ lão, thủ lĩnh quân sự) tích lũy ngày càng nhiều của cải và lợi dụng chức phận chiếm phần sản phẩm nhiều hơn, hợp thành tầng lớp quý tộc chiếm hữu nhiều ruộng đất, của cải. Ngược lại, đông đảo thành viên nghèo khó bị mất dần của cải và tư liệu sản xuất, cuối cùng rơi vào tình trạng bị lệ thuộc và áp bức bóc lột không khác gì nô lệ.',
+        explain: 'Nêu đầy đủ sự tích lũy của cải, ruộng đất của tầng lớp trên và tình trạng mất tư liệu sản xuất, lệ thuộc của người nghèo.'
+      });
+
+      list.push({
+        id: 'hist_essay_2',
+        subject: 'history',
+        type: 'essay',
+        question: 'Phần Tự luận (Lai Châu năm 2021): Nhiệt độ cao nhất là bao nhiêu °C? Nhiệt độ thấp nhất là bao nhiêu °C? Các tháng nào có nhiệt độ trung bình tháng cao hơn nhiệt độ trung bình năm (~19,9°C)? Các tháng nào có lượng mưa trên 100 milimét?',
+        passage: `
+          <div class="space-y-2">
+            <div class="font-bold text-slate-900 text-xs sm:text-sm">
+              Bảng số liệu: <span class="font-extrabold">Nhiệt độ trung bình tháng và lượng mưa các tháng tại Lai Châu năm 2021</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-[11px] sm:text-xs text-center bg-white">
+                <thead>
+                  <tr class="bg-amber-100 text-amber-950">
+                    <th class="border border-amber-300 px-1.5 py-1">Tháng</th>
+                    <th class="border border-amber-300 px-1.5 py-1">1</th>
+                    <th class="border border-amber-300 px-1.5 py-1">2</th>
+                    <th class="border border-amber-300 px-1.5 py-1">3</th>
+                    <th class="border border-amber-300 px-1.5 py-1">4</th>
+                    <th class="border border-amber-300 px-1.5 py-1">5</th>
+                    <th class="border border-amber-300 px-1.5 py-1">6</th>
+                    <th class="border border-amber-300 px-1.5 py-1">7</th>
+                    <th class="border border-amber-300 px-1.5 py-1">8</th>
+                    <th class="border border-amber-300 px-1.5 py-1">9</th>
+                    <th class="border border-amber-300 px-1.5 py-1">10</th>
+                    <th class="border border-amber-300 px-1.5 py-1">11</th>
+                    <th class="border border-amber-300 px-1.5 py-1">12</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-300 px-1.5 py-1 font-bold bg-slate-50">Nhiệt độ (°C)</td>
+                    <td class="border border-slate-300 px-1.5 py-1">12,6</td>
+                    <td class="border border-slate-300 px-1.5 py-1">17,0</td>
+                    <td class="border border-slate-300 px-1.5 py-1">20,2</td>
+                    <td class="border border-slate-300 px-1.5 py-1">21,8</td>
+                    <td class="border border-slate-300 px-1.5 py-1">24,5</td>
+                    <td class="border border-slate-300 px-1.5 py-1">24,1</td>
+                    <td class="border border-slate-300 px-1.5 py-1">23,9</td>
+                    <td class="border border-slate-300 px-1.5 py-1">24,0</td>
+                    <td class="border border-slate-300 px-1.5 py-1">23,3</td>
+                    <td class="border border-slate-300 px-1.5 py-1">20,4</td>
+                    <td class="border border-slate-300 px-1.5 py-1">17,0</td>
+                    <td class="border border-slate-300 px-1.5 py-1">14,2</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 px-1.5 py-1 font-bold bg-slate-50">Lượng mưa (milimét)</td>
+                    <td class="border border-slate-300 px-1.5 py-1">26,4</td>
+                    <td class="border border-slate-300 px-1.5 py-1">123,9</td>
+                    <td class="border border-slate-300 px-1.5 py-1">64,4</td>
+                    <td class="border border-slate-300 px-1.5 py-1">317,1</td>
+                    <td class="border border-slate-300 px-1.5 py-1">253,8</td>
+                    <td class="border border-slate-300 px-1.5 py-1">320,6</td>
+                    <td class="border border-slate-300 px-1.5 py-1">353,5</td>
+                    <td class="border border-slate-300 px-1.5 py-1">463,6</td>
+                    <td class="border border-slate-300 px-1.5 py-1">136,5</td>
+                    <td class="border border-slate-300 px-1.5 py-1">138,4</td>
+                    <td class="border border-slate-300 px-1.5 py-1">188,8</td>
+                    <td class="border border-slate-300 px-1.5 py-1">70,1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="text-[11px] italic text-slate-600 text-right">(Nguồn: Tổng cục Thống kê, Niên giám thống kê 2021, trang 51 và 56)</div>
+          </div>
+        `,
+        keywords: ['24,5', '12,6', '11,9', '2457,1', '3', '4', '5', '6', '7', '8', '9', '10', '2', '11'],
+        sampleAnswer: 'Nhiệt độ cao nhất là 24,5°C (tháng 5). Nhiệt độ thấp nhất là 12,6°C (tháng 1). Biên độ nhiệt năm là 11,9°C. Tổng lượng mưa năm là 2457,1 milimét. Các tháng có nhiệt độ trung bình tháng cao hơn nhiệt độ trung bình năm (~19,9°C) là: tháng 3, tháng 4, tháng 5, tháng 6, tháng 7, tháng 8, tháng 9, tháng 10. Các tháng có lượng mưa trên 100 milimét là: tháng 2, tháng 4, tháng 5, tháng 6, tháng 7, tháng 8, tháng 9, tháng 10, tháng 11.',
+        explain: 'Đọc đúng số liệu nhiệt độ cao nhất, thấp nhất, tính đúng biên độ nhiệt năm và tổng lượng mưa, liệt kê đầy đủ các tháng theo yêu cầu.'
+      });
+
+      // KHTN 6 (30 câu)
+      const sciMcq = [
+        ['Thước nào thích hợp nhất để đo chiều dài sân trường?', ['Thước thẳng GHĐ 1m, ĐCNN 1mm', 'Thước cuộn GHĐ 5m, ĐCNN 5mm', 'Thước dây GHĐ 150cm, ĐCNN 1mm', 'Thước thẳng GHĐ 1m, ĐCNN 1cm'], 1, 'Theo đề cương KHTN: thước cuộn GHĐ 5m, ĐCNN 5mm.'],
+        ['Chọn câu phát biểu không đúng:', ['GHĐ của thước là độ dài lớn nhất ghi trên thước', 'Khi dùng thước đo, cần biết GHĐ và ĐCNN', 'ĐCNN của thước là độ dài giữa 2 số ghi liên tiếp', 'ĐCNN của thước là độ dài giữa 2 vạch chia liên tiếp'], 2, 'Theo đề cương KHTN: ĐCNN là độ dài giữa 2 vạch chia liên tiếp.'],
+        ['Chiều dài bàn học khoảng 1m, thước nào đo chính xác nhất?', ['Thước thẳng 30cm, ĐCNN 1mm', 'Thước dây 1,5m, ĐCNN 0,1cm', 'Thước thẳng 50cm, ĐCNN 1cm', 'Thước cuộn 2m, ĐCNN 1cm'], 1, 'Theo đề cương KHTN: thước dây 1,5m, ĐCNN 0,1cm.'],
+        ['Kết quả đo bút chì ghi đúng là 17,3 cm. Học sinh đã dùng thước nào?', ['GHĐ 20cm, ĐCNN 1mm', 'GHĐ 20cm, ĐCNN 1cm', 'GHĐ 18cm, ĐCNN 2mm', 'GHĐ 30cm, ĐCNN 1cm'], 0, 'Theo đề cương KHTN: GHĐ 20cm, ĐCNN 1mm.'],
+        ['Khi đo nhiều lần thu được nhiều giá trị khác nhau, giá trị nào lấy làm kết quả?', ['Giá trị lần đo cuối cùng', 'Trung bình của giá trị lớn nhất và nhỏ nhất', 'Giá trị trung bình của tất cả các giá trị đo được', 'Giá trị lặp lại nhiều nhất'], 2, 'Theo đề cương KHTN: trung bình cộng tất cả giá trị đo được.'],
+        ['Cân một túi hoa quả được 14533 g. ĐCNN của cân là bao nhiêu?', ['1 g', '5 g', '10 g', '3 g'], 0, 'Theo đề cương KHTN: 1 g.'],
+        ['Để cân vật 257,5 g dùng các quả cân nào (từ bộ 2g, 5g, 10g, 50g, 200g, 200mg, 500g, 500mg)?', ['200g, 50g, 5g, 2g, 500mg', '200g, 200mg, 50g, 5g, 50g', '2g, 5g, 10g, 200g, 500g', '2g, 5g, 10g, 200mg, 500mg'], 0, '200+50+5+2+0,5 = 257,5 g.'],
+        ['Trên vỉ thuốc cảm ghi "Paracetamol 500 ...". Đơn vị đúng là gì?', ['mg', 'cg', 'g', 'kg'], 0, 'Theo đề cương KHTN: mg.'],
+        ['Dùng cân Roberval có đòn cân phụ thăng bằng thì khối lượng vật bằng gì?', ['Số chỉ của kim', 'Số chỉ của con mã', 'Tổng khối lượng quả cân trên đĩa', 'Tổng quả cân trên đĩa + khối lượng ứng với con mã'], 3, 'Theo đề cương KHTN: tổng quả cân cộng giá trị con mã.'],
+        ['Cân búp bê nhỏ nên dùng cân nào?', ['GHĐ 50kg, ĐCNN 100g', 'GHĐ 5kg, ĐCNN 50g', 'GHĐ 10kg, ĐCNN 50g', 'GHĐ 100kg, ĐCNN 1kg'], 1, 'Theo đề cương KHTN: GHĐ 5kg, ĐCNN 50g.'],
+        ['Một đĩa cân có 100g, đĩa kia có vật và 20g thì thăng bằng. Khối lượng vật là?', ['80 g', '120 g', '20 g', '100 g'], 0, '100 - 20 = 80 g.'],
+        ['Ước lượng khoảng thời gian trước khi đo để làm gì?', ['Đặt mắt đúng cách', 'Đọc kết quả chính xác', 'Lựa chọn đồng hồ đo phù hợp', 'Hiệu chỉnh đồng hồ đúng cách'], 2, 'Theo đề cương KHTN: lựa chọn đồng hồ đo phù hợp.'],
+        ['Đo thời gian chạy 100m dùng đồng hồ nào thích hợp nhất?', ['Đồng hồ để bàn', 'Đồng hồ bấm giây', 'Đồng hồ treo tường', 'Đồng hồ cát'], 1, 'Theo đề cương KHTN: đồng hồ bấm giây.'],
+        ['Đi xe buýt từ 13 giờ 48 phút đến 15 giờ 15 phút mất bao lâu?', ['1 giờ 3 phút', '1 giờ 27 phút', '2 giờ 33 phút', '10 giờ 33 phút'], 1, '15h15 - 13h48 = 1 giờ 27 phút.'],
+        ['1410 viên kẹo, mỗi hộp 30 viên đóng được bao nhiêu hộp?', ['40 hộp', '44 hộp', '47 hộp', '51 hộp'], 2, '1410 : 30 = 47 hộp.'],
+        ['Xe buýt 6 giờ, cứ 15 phút 1 chuyến. Đến trễ 5 phút phải chờ bao lâu?', ['7 phút', '8 phút', '9 phút', '10 phút'], 3, '15 - 5 = 10 phút.'],
+        ['Chọn câu sai khi đọc nhiệt kế:', ['Bầu nhiệt kế nhúng hoàn toàn trong chất lỏng', 'Đọc ngay khi vừa bỏ nhiệt kế vào chất lỏng', 'Không rút nhiệt kế ra khi đọc', 'Không để nhiệt kế chạm bình'], 1, 'Theo đề cương KHTN: cần đợi ổn định mới đọc.'],
+        ['Chọn câu sai. Thân nhiệt người bình thường là:', ['37°C', '69°F', '310 K', '98,6°F'], 1, '37°C = 98,6°F = 310 K (69°F là sai).'],
+        ['Nhiệt kế thủy ngân không thể đo được nhiệt độ nào?', ['Nước đá', 'Cơ thể người', 'Khí quyển', 'Lò luyện kim'], 3, 'Theo đề cương KHTN: lò luyện kim.'],
+        ['23°F ứng với thang Celsius là bao nhiêu?', ['10°C', '-10°C', '5°C', '-5°C'], 3, '(23 - 32) × 5 / 9 = -5°C.'],
+        ['250°C trong thang Kelvin là bao nhiêu?', ['523 K', '520 K', '373 K', '573 K'], 0, '250 + 273 = 523 K.'],
+        ['Rượu thường dùng đo nhiệt độ thấp vì sao?', ['Dãn nở không đều', 'Dãn nở ít', 'Nhiệt độ sôi thấp', 'Nhiệt độ đông đặc thấp'], 3, 'Theo đề cương KHTN: rượu có nhiệt độ đông đặc thấp.'],
+        ['Búa nện vào đe, phát biểu nào sai?', ['Búa biến dạng một chút', 'Đe biến dạng một chút', 'Chuyển động của búa thay đổi', 'Chuyển động của đe thay đổi'], 3, 'Theo đề cương KHTN: chuyển động của đe bị thay đổi là sai.'],
+        ['Quả bóng chạm sàn nhà, lực của sàn tác dụng lên bóng:', ['Chỉ làm biến đổi chuyển động', 'Chỉ làm biến dạng', 'Vừa biến dạng vừa biến đổi chuyển động', 'Không biến dạng cũng không đổi chuyển động'], 2, 'Theo đề cương KHTN: vừa biến dạng vừa biến đổi chuyển động.'],
+        ['Trường hợp nào liên quan đến lực không tiếp xúc?', ['Vận động viên nâng tạ', 'Đẩy thùng hàng trên sân', 'Đóng đinh vào tường', 'Giọt mưa đang rơi'], 3, 'Theo đề cương KHTN: giọt mưa đang rơi.'],
+        ['Hoạt động nào không cần dùng đến lực?', ['Đọc một trang sách', 'Xách một xô nước', 'Nâng một tấm gỗ', 'Đẩy một chiếc xe'], 0, 'Theo đề cương KHTN: đọc một trang sách.'],
+        ['Trường hợp nào liên quan đến lực tiếp xúc?', ['Hành tinh quay quanh Mặt Trời', 'Vận động viên nhảy dù rơi', 'Thủ môn bắt được bóng', 'Quả táo rơi từ trên cây'], 2, 'Theo đề cương KHTN: thủ môn bắt được bóng.'],
+        ['Dụng cụ nào dùng để đo lực?', ['Cân Rô-béc-van', 'Lực kế', 'Nhiệt kế', 'Thước'], 1, 'Theo đề cương KHTN: lực kế.'],
+        ['Khái niệm diễn tả độ mạnh yếu của lực là gì?', ['Độ lớn của lực', 'Độ kéo hay độ đẩy', 'Hướng của lực', 'Phương và chiều của lực'], 0, 'Theo đề cương KHTN: độ lớn của lực.'],
+        ['Biểu diễn lực cần biết các yếu tố nào?', ['Phương, chiều', 'Điểm đặt, phương, chiều', 'Điểm đặt, phương, độ lớn', 'Điểm đặt, phương, chiều, độ lớn'], 3, 'Theo đề cương KHTN: điểm đặt, phương, chiều, độ lớn.']
+      ];
+
+      sciMcq.forEach((item, i) => {
+        list.push({
+          id: `sci_${i + 1}`,
+          subject: 'science',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
+      // NGỮ VĂN 6 (10 câu)
+      const litMcq = [
+        ['Biện pháp tu từ so sánh thường có dấu hiệu nào?', ['Như, là, tựa, giống', 'Hỏi tu từ', 'Liệt kê', 'Điệp ngữ'], 0, 'So sánh thường dùng từ như, tựa, giống...'],
+        ['Câu "Trẻ em như búp trên cành" dùng biện pháp gì?', ['Nhân hóa', 'So sánh', 'Hoán dụ', 'Ẩn dụ'], 1, 'Đối chiếu trẻ em với búp trên cành qua từ "như".'],
+        ['"Ông mặt trời thức dậy" sử dụng biện pháp tu từ nào?', ['Ẩn dụ', 'Hoán dụ', 'Nhân hóa', 'Nói quá'], 2, 'Dùng từ "thức dậy" vốn của con người cho mặt trời.'],
+        ['Ẩn dụ khác hoán dụ ở điểm nào?', ['Dựa trên tương đồng', 'Dựa trên gần gũi', 'Không có hình ảnh', 'Chỉ dùng trong thơ'], 0, 'Ẩn dụ dựa trên nét tương đồng; hoán dụ dựa trên quan hệ gần gũi.'],
+        ['"Áo chàm đưa buổi phân li" là biện pháp gì?', ['So sánh', 'Hoán dụ', 'Nhân hóa', 'Điệp từ'], 1, 'Lấy trang phục (áo chàm) chỉ người dân Việt Bắc.'],
+        ['Cụm danh từ có thành phần trung tâm là gì?', ['Động từ', 'Tính từ', 'Danh từ', 'Trạng từ'], 2, 'Cụm danh từ có danh từ làm trung tâm.'],
+        ['Trong câu "Những bông hoa cúc đang nở rộ", vị ngữ là cụm gì?', ['Cụm danh từ', 'Cụm động từ', 'Cụm tính từ', 'Từ đơn'], 1, 'Trung tâm là động từ "nở rộ".'],
+        ['Ngôi kể thứ ba có đặc điểm gì?', ['Xưng tôi', 'Người kể giấu mình, gọi tên nhân vật', 'Xưng chúng ta', 'Đối thoại trực tiếp'], 1, 'Ngôi thứ ba gọi tên nhân vật và giữ khách quan.'],
+        ['Khi trả lời câu hỏi tác dụng biện pháp tu từ cần nêu gì?', ['Chỉ gọi tên', 'Tên + từ ngữ + tác dụng nội dung & biểu cảm', 'Chỉ chép lại thơ', 'Nêu năm xuất bản'], 1, 'Cần đủ tên, dẫn chứng và tác dụng.'],
+        ['Chủ đề văn bản là gì?', ['Số trang', 'Vấn đề trung tâm tác phẩm đặt ra', 'Tên tác giả', 'Bìa sách'], 1, 'Chủ đề là vấn đề cốt lõi được thể hiện.']
+      ];
+
+      litMcq.forEach((item, i) => {
+        list.push({
+          id: `lit_${i + 1}`,
+          subject: 'literature',
+          type: 'mcq',
+          question: item[0],
+          options: item[1],
+          answer: item[2],
+          explain: item[3]
+        });
+      });
+
+      return list;
+    }
+
+    let questionBank = [];
+    let currentSubject = 'all';
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+    let tfSelections = [];
+    let reviewRecords = [];
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function saveBank() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questionBank));
+      } catch (e) {}
+    }
+
+    async function loadBank() {
+      try {
+        localStorage.removeItem('lop6_quiz_bank_v1');
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questionBank = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      questionBank = buildDefaultQuestions();
+      saveBank();
+    }
+
+    function playFeedbackSound(isCorrect) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = isCorrect ? [523.25, 659.25, 783.99] : [260, 195];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = isCorrect ? 'triangle' : 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) btn.textContent = soundEnabled ? 'Tiếng: Bật' : 'Tiếng: Tắt';
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const isTet = body.classList.contains('theme-tet');
+      body.classList.toggle('theme-tet', !isTet);
+      body.classList.toggle('theme-normal', isTet);
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) btn.textContent = !isTet ? 'Giao diện Tết' : 'Giao diện Thường';
+      const banner = document.getElementById('tet-banner');
+      if (banner) banner.classList.toggle('hidden', isTet);
+    }
+
+    function spawnPetals() {
+      const wrap = document.getElementById('tet-petals');
+      if (!wrap || wrap.childElementCount > 0) return;
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement('span');
+        span.className = 'mai-petal';
+        span.textContent = '✿';
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${14 + Math.random() * 14}px`;
+        span.style.animationDuration = `${7 + Math.random() * 7}s`;
+        span.style.animationDelay = `${-Math.random() * 10}s`;
+        wrap.appendChild(span);
+      }
+    }
+
+    function showScreen(screenId) {
+      ['home-screen', 'quiz-screen', 'result-screen', 'manage-screen'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function getSubjectIconSvg(id) {
+      if (id === 'history') {
+        return '<svg viewBox="0 0 24 24" class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6"/></svg>';
+      }
+      if (id === 'science') {
+        return '<svg viewBox="0 0 24 24" class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+    }
+
+    function renderSubjectCards() {
+      const wrap = document.getElementById('subject-cards');
+      if (!wrap) return;
+      const total = questionBank.length;
+      const totalBadge = document.getElementById('total-bank-badge');
+      const allLabel = document.getElementById('all-count-label');
+      if (totalBadge) totalBadge.textContent = `${total} câu hỏi`;
+      if (allLabel) allLabel.textContent = `${total} câu`;
+
+      wrap.innerHTML = SUBJECTS.map((sub) => {
+        const count = questionBank.filter((q) => q.subject === sub.id).length;
+        return `
+          <button type="button" onclick="startQuiz('${sub.id}')" class="text-left p-5 rounded-2xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/40 transition shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-200 grid place-items-center">${getSubjectIconSvg(sub.id)}</div>
+              <span class="text-xs font-extrabold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">${count} câu</span>
+            </div>
+            <div class="text-lg font-black text-slate-900">${sub.name}</div>
+            <div class="text-xs text-slate-600">${sub.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function cloneQuestionForQuiz(q) {
+      return JSON.parse(JSON.stringify(q));
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(subjectId) {
+      currentSubject = subjectId;
+      const pool = subjectId === 'all'
+        ? questionBank.map(cloneQuestionForQuiz)
+        : questionBank.filter((q) => q.subject === subjectId).map(cloneQuestionForQuiz);
+      const chkShuffle = document.getElementById('chk-shuffle-start');
+      currentQuestions = (chkShuffle && chkShuffle.checked) ? shuffleArray(pool) : pool;
+      currentIndex = 0;
+      score = 0;
+      reviewRecords = [];
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function shuffleRemainingQuestions() {
+      if (currentIndex + 1 >= currentQuestions.length) return;
+      const done = currentQuestions.slice(0, currentIndex + 1);
+      const rest = shuffleArray(currentQuestions.slice(currentIndex + 1));
+      currentQuestions = done.concat(rest);
+      const fb = document.getElementById('feedback-box');
+      if (fb) {
+        fb.className = 'px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-semibold';
+        fb.textContent = 'Đã đổi thứ tự các câu hỏi còn lại.';
+      }
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      if (!q) return;
+      answeredCurrent = false;
+      tfSelections = [];
+
+      const subObj = SUBJECTS.find((s) => s.id === q.subject);
+      const badge = document.getElementById('quiz-subject-badge');
+      if (badge) {
+        badge.textContent = currentSubject === 'all'
+          ? `Tổng hợp • ${subObj ? subObj.name : q.subject}`
+          : (subObj ? subObj.name : q.subject);
+      }
+
+      const counter = document.getElementById('quiz-counter');
+      if (counter) counter.textContent = `Câu ${currentIndex + 1} / ${currentQuestions.length}`;
+
+      const bar = document.getElementById('quiz-progress-bar');
+      if (bar) bar.style.width = `${Math.round(((currentIndex + 1) / currentQuestions.length) * 100)}%`;
+
+      const scoreLive = document.getElementById('score-live');
+      if (scoreLive) scoreLive.textContent = `Điểm: ${score} / ${currentQuestions.length}`;
+
+      const qText = document.getElementById('question-text');
+      if (qText) qText.textContent = q.question;
+
+      const optWrap = document.getElementById('options-container');
+      const fillWrap = document.getElementById('fill-container');
+      const openWrap = document.getElementById('open-answer-container');
+      const tfWrap = document.getElementById('tf-submit-wrap');
+      const aiBox = document.getElementById('ai-helper-box');
+      const fb = document.getElementById('feedback-box');
+      const sampleBox = document.getElementById('sample-answer-box');
+      const btnNext = document.getElementById('btn-next');
+
+      if (aiBox) { aiBox.classList.add('hidden'); aiBox.textContent = ''; }
+      if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+      if (sampleBox) { sampleBox.classList.add('hidden'); sampleBox.textContent = ''; }
+      if (btnNext) {
+        btnNext.textContent = currentIndex + 1 < currentQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →';
+      }
+
+      if (optWrap) { optWrap.innerHTML = ''; optWrap.classList.add('hidden'); }
+      if (fillWrap) { fillWrap.innerHTML = ''; fillWrap.classList.add('hidden'); }
+      if (openWrap) openWrap.classList.add('hidden');
+      if (tfWrap) tfWrap.classList.add('hidden');
+
+      if (q.type === 'tf' && Array.isArray(q.statements)) {
+        if (optWrap) {
+          optWrap.classList.remove('hidden');
+          tfSelections = q.statements.map(() => null);
+          const labels = ['a', 'b', 'c', 'd'];
+          optWrap.innerHTML = q.statements.map((st, idx) => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-semibold text-slate-800 flex-1 min-w-[200px]">
+                <span class="font-extrabold text-red-700">${labels[idx] || idx + 1})</span> ${st.text}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="tf-true-${idx}" type="button" onclick="toggleTfSelection(${idx}, true)" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs hover:bg-emerald-50">
+                  Đúng
+                </button>
+                <button id="tf-false-${idx}" type="button" onclick="toggleTfSelection(${idx}, false)" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs hover:bg-rose-50">
+                  Sai
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+        if (tfWrap) {
+          tfWrap.classList.remove('hidden');
+          const btnCheck = document.getElementById('btn-check-tf');
+          if (btnCheck) btnCheck.disabled = false;
+        }
+        return;
+      }
+
+      if (q.type === 'fill' && fillWrap) {
+        fillWrap.classList.remove('hidden');
+        const bankHtml = (q.wordBank || []).map((w) => `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-bold text-xs">${w}</span>`).join('');
+        const blanksHtml = (q.answers || []).map((_, idx) => `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-red-700 w-8">(${idx + 1})</span>
+            <select id="fill-select-${idx}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+              <option value="">-- Chọn từ --</option>
+              ${(q.wordBank || []).map((w) => `<option value="${w}">${w}</option>`).join('')}
+            </select>
+          </div>
+        `).join('');
+        fillWrap.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">${q.passage || ''}</div>
+          <div class="flex flex-wrap gap-1.5">${bankHtml}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${blanksHtml}</div>
+          <button id="btn-check-fill" type="button" onclick="checkFillQuestion()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow transition">
+            Kiểm tra điền từ
+          </button>
+        `;
+        return;
+      }
+
+      if ((q.type === 'short' || q.type === 'essay') && openWrap) {
+        openWrap.classList.remove('hidden');
+        const passageBox = document.getElementById('reading-passage-box');
+        const input = document.getElementById('open-answer-input');
+        const btnSubmit = document.getElementById('btn-submit-open');
+        if (passageBox) {
+          if (q.passage) {
+            passageBox.classList.remove('hidden');
+            passageBox.innerHTML = `<div class="font-extrabold text-amber-900 text-xs uppercase mb-1">Ngữ liệu / Bảng số liệu</div>${q.passage}`;
+          } else {
+            passageBox.classList.add('hidden');
+            passageBox.innerHTML = '';
+          }
+        }
+        if (input) { input.value = ''; input.disabled = false; }
+        if (btnSubmit) btnSubmit.disabled = false;
+        return;
+      }
+
+      if (optWrap) {
+        optWrap.classList.remove('hidden');
+        const letters = ['A', 'B', 'C', 'D'];
+        optWrap.innerHTML = (q.options || []).map((opt, idx) => `
+          <button type="button" onclick="selectOption(${idx})" class="option-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-red-400 hover:bg-red-50/40 transition font-semibold text-sm text-slate-800 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-900 font-black text-xs grid place-items-center shrink-0">${letters[idx] || idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function selectOption(idx) {
+      if (answeredCurrent) return;
+      const q = currentQuestions[currentIndex];
+      if (!q) return;
+      answeredCurrent = true;
+
+      const isCorrect = idx === q.answer;
+      if (isCorrect) score++;
+      playFeedbackSound(isCorrect);
+
+      const btns = document.querySelectorAll('#options-container .option-btn');
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.classList.add('correct');
+        else if (i === idx) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('feedback-box');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+          : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+        fb.textContent = (isCorrect ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      reviewRecords.push({
+        question: q.question,
+        userText: `${letters[idx]}. ${q.options[idx]}`,
+        correctText: `Đáp án đúng: ${letters[q.answer]}. ${q.options[q.answer]}`,
+        explain: q.explain || '',
+        isCorrect,
+        questionObj: q
+      });
+    }
+
+    function toggleTfSelection(idx, val) {
+      if (answeredCurrent) return;
+      tfSelections[idx] = val;
+      const btnT = document.getElementById(`tf-true-${idx}`);
+      const btnF = document.getElementById(`tf-false-${idx}`);
+      if (btnT) {
+        btnT.className = val === true
+          ? 'px-3.5 py-1.5 rounded-xl border border-emerald-600 bg-emerald-600 text-white font-bold text-xs'
+          : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs hover:bg-emerald-50';
+      }
+      if (btnF) {
+        btnF.className = val === false
+          ? 'px-3.5 py-1.5 rounded-xl border border-rose-600 bg-rose-600 text-white font-bold text-xs'
+          : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs hover:bg-rose-50';
+      }
+    }
+
+    function checkTfQuestion() {
+      if (answeredCurrent) return;
+      const q = currentQuestions[currentIndex];
+      if (!q || !Array.isArray(q.statements)) return;
+      if (tfSelections.some((v) => v === null || v === undefined)) {
+        const fb = document.getElementById('feedback-box');
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = 'px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-semibold';
+          fb.textContent = 'Bạn hãy chọn Đúng hoặc Sai cho tất cả các ý trước khi kiểm tra.';
+        }
+        return;
+      }
+
+      answeredCurrent = true;
+      const btnCheck = document.getElementById('btn-check-tf');
+      if (btnCheck) btnCheck.disabled = true;
+
+      const allRight = q.statements.every((st, i) => tfSelections[i] === st.answer);
+      if (allRight) score++;
+      playFeedbackSound(allRight);
+
+      const fb = document.getElementById('feedback-box');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = allRight
+          ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+          : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+        fb.textContent = (allRight ? 'Chính xác cả 4 ý! ' : 'Chưa đúng hết các ý. ') + (q.explain || '');
+      }
+
+      const labels = ['a', 'b', 'c', 'd'];
+      reviewRecords.push({
+        question: q.question,
+        userText: q.statements.map((st, i) => `${labels[i]}) ${tfSelections[i] ? 'Đúng' : 'Sai'}`).join(' • '),
+        correctText: 'Đáp án: ' + q.statements.map((st, i) => `${labels[i]}) ${st.answer ? 'Đúng' : 'Sai'}`).join(' • '),
+        explain: q.explain || '',
+        isCorrect: allRight,
+        questionObj: q
+      });
+    }
+
+    function checkFillQuestion() {
+      if (answeredCurrent) return;
+      const q = currentQuestions[currentIndex];
+      if (!q || !Array.isArray(q.answers)) return;
+      const chosen = q.answers.map((_, i) => {
+        const el = document.getElementById(`fill-select-${i}`);
+        return el ? el.value.trim() : '';
+      });
+      if (chosen.some((v) => !v)) {
+        const fb = document.getElementById('feedback-box');
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.className = 'px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-semibold';
+          fb.textContent = 'Bạn hãy điền đủ cả 5 chỗ trống.';
+        }
+        return;
+      }
+
+      answeredCurrent = true;
+      const btnCheck = document.getElementById('btn-check-fill');
+      if (btnCheck) btnCheck.disabled = true;
+
+      const isCorrect = q.answers.every((ans, i) => chosen[i].toLowerCase() === ans.toLowerCase());
+      if (isCorrect) score++;
+      playFeedbackSound(isCorrect);
+
+      const fb = document.getElementById('feedback-box');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+          : 'px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm font-semibold';
+        fb.textContent = (isCorrect ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
+      }
+
+      reviewRecords.push({
+        question: q.question,
+        userText: chosen.map((v, i) => `(${i + 1}) ${v}`).join(', '),
+        correctText: 'Đáp án: ' + q.answers.map((v, i) => `(${i + 1}) ${v}`).join(', '),
+        explain: q.explain || '',
+        isCorrect,
+        questionObj: q
+      });
+    }
+
+    function checkOpenQuestion() {
+      if (answeredCurrent) return;
+      const q = currentQuestions[currentIndex];
+      const input = document.getElementById('open-answer-input');
+      if (!q || !input) return;
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      answeredCurrent = true;
+      input.disabled = true;
+      const btnSubmit = document.getElementById('btn-submit-open');
+      if (btnSubmit) btnSubmit.disabled = true;
+
+      const lower = userText.toLowerCase();
+      const kws = q.keywords || [];
+      const matched = kws.filter((k) => lower.includes(k.toLowerCase())).length;
+      const isCorrect = kws.length === 0 ? userText.length > 10 : matched >= Math.ceil(kws.length / 2);
+      if (isCorrect) score++;
+      playFeedbackSound(isCorrect);
+
+      const fb = document.getElementById('feedback-box');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold'
+          : 'px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-semibold';
+        fb.textContent = `Đã ghi nhận (${matched}/${kws.length || 1} ý khớp từ khóa). ${q.sampleAnswer || q.explain || ''}`;
+      }
+
+      reviewRecords.push({
+        question: q.question,
+        userText,
+        correctText: `Gợi ý: ${q.sampleAnswer || q.explain || ''}`,
+        explain: q.explain || '',
+        isCorrect,
+        questionObj: q
+      });
+    }
+
+    function toggleSampleAnswer() {
+      const q = currentQuestions[currentIndex];
+      const box = document.getElementById('sample-answer-box');
+      if (!q || !box) return;
+      box.classList.toggle('hidden');
+      box.textContent = `Đáp án gợi ý: ${q.sampleAnswer || q.explain || 'Chưa có đáp án mẫu.'}`;
+    }
+
+    async function aiReviewOpenAnswer() {
+      const q = currentQuestions[currentIndex];
+      const input = document.getElementById('open-answer-input');
+      const aiBox = document.getElementById('ai-helper-box');
+      if (!q || !input || !aiBox) return;
+      const userText = input.value.trim();
+      aiBox.classList.remove('hidden');
+      if (!userText) {
+        aiBox.textContent = 'Bạn hãy nhập câu trả lời trước khi nhờ AI nhận xét.';
+        return;
+      }
+
+      const fallback = () => {
+        const kws = q.keywords || [];
+        const lower = userText.toLowerCase();
+        const hit = kws.filter((k) => lower.includes(k.toLowerCase()));
+        aiBox.textContent = hit.length
+          ? `Nhận xét keyword: Bạn đã nêu được ý liên quan (${hit.join(', ')}). Đối chiếu thêm với đáp án mẫu: ${q.sampleAnswer || q.explain || ''}`
+          : `Nhận xét keyword: Bài làm còn thiếu từ khóa trọng tâm. Gợi ý: ${q.sampleAnswer || q.explain || ''}`;
+      };
+
+      aiBox.textContent = 'Đang gửi cho Gemini nhận xét...';
+      try {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          aiBox.textContent = 'Chưa có Gemini API Key. ';
+          fallback();
+          return;
+        }
+        const prompt = `Câu hỏi: ${q.question}\nĐáp án chuẩn: ${q.sampleAnswer || q.explain || ''}\nHọc sinh trả lời: ${userText}\nHãy nhận xét ngắn gọn bằng tiếng Việt xem học sinh trả lời đúng chưa, thiếu ý gì và chấm sơ bộ.`;
+        const { text, error } = await callGeminiGenerateContent(apiKey, prompt);
+        if (text) {
+          aiBox.textContent = `AI nhận xét: ${text}`;
+        } else {
+          aiBox.textContent = `Lỗi gọi Gemini API (${error || 'không rõ'}). `;
+          fallback();
+        }
+      } catch (e) {
+        aiBox.textContent = `Lỗi kết nối Gemini API (${e && e.message ? e.message : 'network'}). `;
+        fallback();
+      }
+    }
+
+    const GEMINI_KEY_STORAGE = 'lop6_gemini_api_key_v1';
+
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function callGeminiGenerateContent(apiKey, prompt) {
+      const models = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
+      let lastErr = '';
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            lastErr = data?.error?.message || `HTTP ${resp.status}`;
+            if (resp.status === 400 || resp.status === 403) break;
+            continue;
+          }
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (text) return { text, error: '' };
+          lastErr = 'Phản hồi rỗng từ Gemini';
+        } catch (err) {
+          lastErr = err?.message || 'Lỗi mạng/CORS';
+        }
+      }
+      return { text: '', error: lastErr };
+    }
+
+    function saveGeminiApiKey() {
+      const input = document.getElementById('gemini-api-key-input');
+      const key = input ? input.value.trim() : '';
+      try {
+        if (key) localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      updateGeminiKeyStatus();
+      appendPluginMessage('bot', key ? 'Đã lưu Gemini API Key. Bạn có thể bấm Test để kiểm tra kết nối.' : 'Đã xóa API Key.');
+    }
+
+    async function testGeminiApiKey() {
+      const input = document.getElementById('gemini-api-key-input');
+      const key = (input ? input.value.trim() : '') || getGeminiApiKey();
+      if (!key) {
+        appendPluginMessage('bot', 'Bạn chưa dán Gemini API Key.');
+        return;
+      }
+      try { localStorage.setItem(GEMINI_KEY_STORAGE, key); } catch (e) {}
+      updateGeminiKeyStatus();
+      appendPluginMessage('bot', 'Đang kiểm tra Gemini API Key...');
+      const { text, error } = await callGeminiGenerateContent(key, 'Trả lời đúng 1 chữ: OK');
+      if (text) {
+        appendPluginMessage('bot', `Kết nối Gemini thành công: ${text.trim()}`);
+      } else {
+        appendPluginMessage('bot', `Kết nối Gemini thất bại: ${error || 'Không xác định'}. Kiểm tra lại key, billing/quota hoặc mạng.`);
+      }
+    }
+
+    function updateGeminiKeyStatus() {
+      const statusEl = document.getElementById('gemini-key-status');
+      const input = document.getElementById('gemini-api-key-input');
+      const key = getGeminiApiKey();
+      if (input && key && !input.value) input.value = key;
+      if (statusEl) {
+        statusEl.textContent = key ? 'Chế độ: Gemini API (đã lưu key)' : 'Chế độ: Chưa có API Key';
+      }
+    }
+
+    function toggleAiPlugin() {
+      const panel = document.getElementById('ai-plugin-panel');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      panel.classList.toggle('flex', willOpen);
+      if (willOpen) updateGeminiKeyStatus();
+    }
+
+    function appendPluginMessage(role, text) {
+      const wrap = document.getElementById('ai-plugin-messages');
+      if (!wrap) return;
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'p-2.5 rounded-2xl bg-slate-900 text-white ml-8 font-medium'
+        : 'p-2.5 rounded-2xl bg-indigo-50 text-indigo-950 mr-6 font-medium whitespace-pre-line';
+      div.textContent = text;
+      wrap.appendChild(div);
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function buildOfflinePluginReply(prompt) {
+      const q = currentQuestions && currentQuestions[currentIndex];
+      const lower = prompt.toLowerCase();
+      if (q && (lower.includes('câu này') || lower.includes('hiện tại') || lower.includes('giải thích'))) {
+        return `Gợi ý câu "${q.question}":\n${q.sampleAnswer || q.explain || 'Hãy đọc kĩ đề bài và loại trừ đáp án sai.'}`;
+      }
+      return 'Mình đang chạy chế độ offline. Bạn có thể dán Gemini API Key ở phía trên để hỏi đáp tự do, hoặc bấm "Hỏi câu hiện tại" để xem gợi ý từ đề cương.';
+    }
+
+    async function sendPluginChat(e, customPrompt) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('ai-plugin-input');
+      const prompt = (customPrompt || (input ? input.value : '')).trim();
+      if (!prompt) return;
+      if (input && !customPrompt) input.value = '';
+
+      appendPluginMessage('user', prompt);
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'p-2.5 rounded-2xl bg-indigo-50 text-indigo-700 mr-6 italic';
+      loadingDiv.textContent = 'Đang suy nghĩ...';
+      const wrap = document.getElementById('ai-plugin-messages');
+      if (wrap) { wrap.appendChild(loadingDiv); wrap.scrollTop = wrap.scrollHeight; }
+
+      const apiKey = getGeminiApiKey();
+      let reply = '';
+      let apiError = '';
+      if (apiKey) {
+        const q = currentQuestions && currentQuestions[currentIndex];
+        const contextText = q ? `\nNgữ cảnh câu hỏi đang làm: ${q.question}` : '';
+        const res = await callGeminiGenerateContent(
+          apiKey,
+          `Bạn là gia sư Lớp 6 thân thiện, trả lời ngắn gọn bằng tiếng Việt.${contextText}\nCâu hỏi: ${prompt}`
+        );
+        reply = res.text;
+        apiError = res.error;
+      }
+
+      if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
+      if (reply) {
+        appendPluginMessage('bot', reply);
+      } else if (apiKey) {
+        appendPluginMessage('bot', `Gemini API báo lỗi: ${apiError || 'Không phản hồi'}.\n${buildOfflinePluginReply(prompt)}`);
+      } else {
+        appendPluginMessage('bot', buildOfflinePluginReply(prompt));
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex + 1 < currentQuestions.length) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    function showResultScreen() {
+      showScreen('result-screen');
+      const sum = document.getElementById('result-summary');
+      if (sum) sum.textContent = `Bạn đạt ${score} / ${currentQuestions.length} câu đúng.`;
+
+      const wrongList = reviewRecords.filter((r) => !r.isCorrect);
+      const btnRetryWrong = document.getElementById('btn-retry-wrong');
+      if (btnRetryWrong) {
+        if (wrongList.length > 0) {
+          btnRetryWrong.classList.remove('hidden');
+          btnRetryWrong.textContent = `Làm lại câu sai (${wrongList.length})`;
+        } else {
+          btnRetryWrong.classList.add('hidden');
+        }
+      }
+
+      const listEl = document.getElementById('review-list');
+      if (listEl) {
+        listEl.innerHTML = reviewRecords.map((r, i) => `
+          <div class="p-4 rounded-2xl border ${r.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} space-y-1">
+            <div class="font-extrabold text-sm text-slate-900">Câu ${i + 1}: ${r.question}</div>
+            <div class="text-xs font-semibold text-slate-700">Bạn chọn: ${r.userText}</div>
+            <div class="text-xs font-bold ${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${r.correctText}</div>
+            ${r.explain ? `<div class="text-xs text-slate-600">${r.explain}</div>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    function retryWrongQuestions() {
+      const wrongPool = reviewRecords
+        .filter((r) => !r.isCorrect && r.questionObj)
+        .map((r) => cloneQuestionForQuiz(r.questionObj));
+      if (!wrongPool.length) return;
+      currentQuestions = shuffleArray(wrongPool);
+      currentIndex = 0;
+      score = 0;
+      reviewRecords = [];
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function openManageScreen() {
+      showScreen('manage-screen');
+      renderManageList();
+    }
+
+    function addCustomQuestion(e) {
+      e.preventDefault();
+      const subject = document.getElementById('new-q-subject').value;
+      const answer = Number(document.getElementById('new-q-answer').value);
+      const question = document.getElementById('new-q-text').value.trim();
+      const options = [
+        document.getElementById('new-q-opt0').value.trim(),
+        document.getElementById('new-q-opt1').value.trim(),
+        document.getElementById('new-q-opt2').value.trim(),
+        document.getElementById('new-q-opt3').value.trim()
+      ];
+      const explain = document.getElementById('new-q-explain').value.trim() || 'Câu hỏi tự thêm.';
+      if (!question || options.some((o) => !o)) return;
+
+      questionBank.unshift({
+        id: `custom_${Date.now()}`,
+        subject,
+        type: 'mcq',
+        question,
+        options,
+        answer,
+        explain
+      });
+      saveBank();
+      e.target.reset();
+      renderManageList();
+      renderSubjectCards();
+    }
+
+    function deleteQuestion(id) {
+      questionBank = questionBank.filter((q) => q.id !== id);
+      saveBank();
+      renderManageList();
+      renderSubjectCards();
+    }
+
+    function resetBankConfirm() {
+      questionBank = buildDefaultQuestions();
+      saveBank();
+      renderManageList();
+      renderSubjectCards();
+    }
+
+    function renderManageList() {
+      const wrap = document.getElementById('manage-list');
+      if (!wrap) return;
+      const subNames = {
+        history: 'Lịch sử & Địa lí',
+        science: 'Khoa học tự nhiên',
+        literature: 'Ngữ văn'
+      };
+      wrap.innerHTML = questionBank.map((q) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-semibold text-slate-800 truncate">
+            <span class="font-extrabold text-red-700">[${subNames[q.subject] || q.subject}]</span> ${q.question}
+          </div>
+          <button type="button" onclick="deleteQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold shrink-0">
+            Xóa
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Flappy Bird mini game
+    let flappyTimer = null;
+    let flappyState = null;
+    let bestScore = Number(localStorage.getItem('flappy_best_v1') || 0);
+
+    function openGameModal() {
+      const modal = document.getElementById('game-modal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      startFlappyGame();
+    }
+
+    function closeGameModal() {
+      const modal = document.getElementById('game-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      if (flappyTimer) cancelAnimationFrame(flappyTimer);
+    }
+
+    function startFlappyGame() {
+      if (flappyTimer) cancelAnimationFrame(flappyTimer);
+      flappyState = {
+        birdY: 200,
+        vel: 0,
+        pipes: [],
+        frame: 0,
+        score: 0,
+        over: false
+      };
+      updateFlappyScoreText();
+      loopFlappy();
+    }
+
+    function flapBird() {
+      if (!flappyState) return;
+      if (flappyState.over) { startFlappyGame(); return; }
+      flappyState.vel = -6.8;
+    }
+
+    function updateFlappyScoreText() {
+      const el = document.getElementById('flappy-score');
+      if (el && flappyState) el.textContent = `Điểm: ${flappyState.score} • Kỷ lục: ${bestScore}`;
+    }
+
+    function loopFlappy() {
+      const canvas = document.getElementById('flappy-canvas');
+      if (!canvas || !flappyState) return;
+      const ctx = canvas.getContext('2d');
+      const s = flappyState;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!s.over) {
+        s.frame++;
+        s.vel += 0.36;
+        s.birdY += s.vel;
+
+        if (s.frame % 92 === 0) {
+          const gap = 122;
+          const topH = 55 + Math.random() * 210;
+          s.pipes.push({ x: canvas.width, topH, gap, passed: false });
+        }
+
+        for (let i = s.pipes.length - 1; i >= 0; i--) {
+          const p = s.pipes[i];
+          p.x -= 2.7;
+          if (!p.passed && p.x + 48 < 70) {
+            p.passed = true;
+            s.score++;
+            if (s.score > bestScore) {
+              bestScore = s.score;
+              localStorage.setItem('flappy_best_v1', String(bestScore));
+            }
+            updateFlappyScoreText();
+          }
+          const hitX = 70 + 14 > p.x && 70 - 14 < p.x + 48;
+          const hitY = s.birdY - 13 < p.topH || s.birdY + 13 > p.topH + p.gap;
+          if (hitX && hitY) s.over = true;
+          if (p.x < -60) s.pipes.splice(i, 1);
+        }
+
+        if (s.birdY > canvas.height - 16 || s.birdY < 16) s.over = true;
+      }
+
+      ctx.fillStyle = '#16a34a';
+      s.pipes.forEach((p) => {
+        ctx.fillRect(p.x, 0, 48, p.topH);
+        ctx.fillRect(p.x, p.topH + p.gap, 48, canvas.height - (p.topH + p.gap));
+      });
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(70, s.birdY, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      if (s.over) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(40, 175, canvas.width - 80, 90);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Game Over!', canvas.width / 2, 212);
+        ctx.font = '14px Inter, sans-serif';
+        ctx.fillText('Bấm Chơi lại hoặc Space', canvas.width / 2, 240);
+      }
+
+      flappyTimer = requestAnimationFrame(loopFlappy);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('game-modal');
+      if (modal && !modal.classList.contains('hidden') && e.code === 'Space') {
+        e.preventDefault();
+        flapBird();
+      }
+    });
+
+    const fCanvas = document.getElementById('flappy-canvas');
+    if (fCanvas) fCanvas.addEventListener('pointerdown', flapBird);
+
+    loadBank();
+    spawnPetals();
+    renderSubjectCards();
+    updateGeminiKeyStatus();
+    showScreen('home-screen');
+  </script>
+</body>
+</html>
