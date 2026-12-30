@@ -37,6 +37,92 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
+    /* Chế độ tông màu Đen (Dark Mode) */
+    body.tone-dark {
+      background: linear-gradient(180deg, #0b1120 0%, #111827 55%, #0b1120 100%) !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.tone-dark header {
+      background: rgba(15, 23, 42, 0.94) !important;
+      border-color: #334155 !important;
+    }
+
+    body.tone-dark header h1 {
+      color: #f8fafc !important;
+    }
+
+    body.tone-dark header p {
+      color: #94a3b8 !important;
+    }
+
+    body.tone-dark .card-panel {
+      background: rgba(30, 41, 59, 0.94) !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    body.tone-dark .text-slate-900,
+    body.tone-dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+
+    body.tone-dark .text-slate-700,
+    body.tone-dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+
+    body.tone-dark .bg-white {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.tone-dark .bg-slate-50 {
+      background-color: #0f172a !important;
+    }
+
+    body.tone-dark .bg-slate-100 {
+      background-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.tone-dark .border-slate-200,
+    body.tone-dark .border-slate-300 {
+      border-color: #475569 !important;
+    }
+
+    body.tone-dark input,
+    body.tone-dark textarea,
+    body.tone-dark select {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+
+    body.tone-dark .option-btn {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.tone-dark .option-btn:hover {
+      background-color: #334155 !important;
+      border-color: #94a3b8 !important;
+    }
+
+    body.tone-dark .option-btn.correct {
+      background-color: #064e3b !important;
+      border-color: #10b981 !important;
+      color: #ecfdf5 !important;
+    }
+
+    body.tone-dark .option-btn.wrong {
+      background-color: #7f1d1d !important;
+      border-color: #ef4444 !important;
+      color: #fef2f2 !important;
+    }
+
     /* Hoa mai rơi xuyên suốt từ trên xuống dưới qua cả các khung */
     #tet-petals {
       position: fixed;
@@ -156,6 +242,9 @@
         </button>
         <button type="button" id="btn-theme-toggle" onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm transition">
           Giao diện Tết
+        </button>
+        <button type="button" id="btn-tone-toggle" onclick="toggleToneMode()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-sm border border-slate-300 transition">
+          Tông: Trắng
         </button>
       </div>
     </div>
@@ -1100,6 +1189,38 @@
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('btn-sound-toggle');
       if (btn) btn.textContent = soundEnabled ? 'Tiếng: Bật' : 'Tiếng: Tắt';
+    }
+
+    const TONE_STORAGE_KEY = 'ontaplop6_tone_mode_v1';
+
+    function applyToneMode(mode) {
+      const isDark = mode === 'dark';
+      document.body.classList.toggle('tone-dark', isDark);
+      const btn = document.getElementById('btn-tone-toggle');
+      if (btn) {
+        btn.textContent = isDark ? 'Tông: Đen' : 'Tông: Trắng';
+        btn.className = isDark
+          ? 'px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-300 font-bold text-sm border border-slate-600 transition'
+          : 'px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-sm border border-slate-300 transition';
+      }
+    }
+
+    function loadToneMode() {
+      try {
+        const saved = localStorage.getItem(TONE_STORAGE_KEY);
+        applyToneMode(saved === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        applyToneMode('light');
+      }
+    }
+
+    function toggleToneMode() {
+      const isDark = document.body.classList.contains('tone-dark');
+      const next = isDark ? 'light' : 'dark';
+      applyToneMode(next);
+      try {
+        localStorage.setItem(TONE_STORAGE_KEY, next);
+      } catch (e) {}
     }
 
     function toggleTheme() {
@@ -2457,6 +2578,7 @@
       document.head.appendChild(script);
     }
 
+    loadToneMode();
     loadBank();
     spawnPetals();
     renderSubjectCards();
