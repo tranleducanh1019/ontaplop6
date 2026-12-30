@@ -138,6 +138,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div id="online-badge" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5" title="Cần điền SUPABASE_URL để đếm online thực">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span>Đang online: --</span>
+        </div>
         <button type="button" onclick="showScreen('home-screen')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
           Trang chủ
         </button>
@@ -2153,11 +2157,74 @@
       setInterval(update, 1000);
     }
 
+    const SUPABASE_URL = 'https://vboejqgpsuabbsdjxqom.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_di7GCwjF7H98_pJp1h_ucQ_Y6Aozlqo';
+
+    function setOnlineBadgeText(text, isLive) {
+      const el = document.getElementById('online-badge');
+      if (!el) return;
+      const dot = el.querySelector('span:first-child');
+      const label = el.querySelector('span:last-child');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.className = isLive
+          ? 'w-2 h-2 rounded-full bg-emerald-600 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-500';
+      }
+    }
+
+    function initRealtimeOnlineCounter() {
+      const cleanUrl = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      const cleanKey = (SUPABASE_PUBLISHABLE_KEY || '').trim();
+      if (!cleanUrl || !cleanKey) {
+        setOnlineBadgeText('Online: cần URL', false);
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      script.onload = () => {
+        try {
+          if (!window.supabase || !window.supabase.createClient) {
+            setOnlineBadgeText('Online: lỗi SDK', false);
+            return;
+          }
+          const client = window.supabase.createClient(cleanUrl, cleanKey);
+          const clientId = 'user_' + Math.random().toString(36).slice(2, 10);
+          const channel = client.channel('ontaplop6_online_room', {
+            config: { presence: { key: clientId } }
+          });
+
+          const updateCount = () => {
+            const state = channel.presenceState();
+            const count = Object.keys(state || {}).length;
+            setOnlineBadgeText(`Đang online: ${Math.max(1, count)}`, true);
+          };
+
+          channel
+            .on('presence', { event: 'sync' }, updateCount)
+            .on('presence', { event: 'join' }, updateCount)
+            .on('presence', { event: 'leave' }, updateCount)
+            .subscribe(async (status) => {
+              if (status === 'SUBSCRIBED') {
+                await channel.track({ joinedAt: Date.now() });
+                updateCount();
+              }
+            });
+        } catch (err) {
+          setOnlineBadgeText('Online: lỗi kết nối', false);
+        }
+      };
+      script.onerror = () => setOnlineBadgeText('Online: offline', false);
+      document.head.appendChild(script);
+    }
+
     loadBank();
     spawnPetals();
     renderSubjectCards();
     updateGeminiKeyStatus();
     initNewYearCountdown();
+    initRealtimeOnlineCounter();
     showScreen('home-screen');
   </script>
 </body>
